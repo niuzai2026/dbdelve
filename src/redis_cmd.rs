@@ -108,7 +108,7 @@ pub(crate) fn split(line: &str) -> Result<Vec<Vec<u8>>, String> {
     let bytes = line.as_bytes();
     let at = |index: usize| bytes.get(index).copied();
     let space = |byte: Option<u8>| byte.is_some_and(is_space);
-    let unterminated = || "Unbalanced quotes in the command.".to_string();
+    let unterminated = || crate::i18n::tr("Unbalanced quotes in the command.").to_string();
     let mut words = Vec::new();
     let mut index = 0;
     loop {

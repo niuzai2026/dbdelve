@@ -132,34 +132,48 @@ impl Operator {
     /// What the dropdown row reads: the symbol and the English for it, so the
     /// list can be scanned by either.
     pub(crate) fn label(self, engine: Engine) -> &'static str {
+        let tr = crate::i18n::tr;
         if engine.syntax() != Syntax::Sql {
             return match self {
-                Self::Equals => "= equals",
-                Self::NotEquals => "!= not equals",
-                Self::Greater => "> greater than",
-                Self::GreaterOrEqual => ">= greater or equal",
-                Self::Less => "< less than",
-                Self::LessOrEqual => "<= less or equal",
-                other => other.mongo_symbol(),
+                Self::Equals => tr("= equals"),
+                Self::NotEquals => tr("!= not equals"),
+                Self::Contains => tr("contains"),
+                Self::NotContains => tr("not contains"),
+                Self::StartsWith => tr("starts with"),
+                Self::EndsWith => tr("ends with"),
+                Self::Greater => tr("> greater than"),
+                Self::GreaterOrEqual => tr(">= greater or equal"),
+                Self::Less => tr("< less than"),
+                Self::LessOrEqual => tr("<= less or equal"),
+                Self::IsNull => tr("is null"),
+                Self::IsNotNull => tr("is not null"),
+                Self::IsEmpty => tr("is empty"),
+                Self::IsNotEmpty => tr("is not empty"),
+                Self::InList => tr("in"),
+                Self::NotInList => tr("not in"),
+                Self::Between => tr("between"),
+                Self::Regex => tr("regex"),
             };
         }
         match self {
-            Self::Equals => "= equals",
-            Self::NotEquals => "!= not equals",
-            Self::Contains => "LIKE %..% contains",
-            Self::NotContains => "NOT LIKE %..% not contains",
-            Self::StartsWith => "LIKE ..% starts with",
-            Self::EndsWith => "LIKE %.. ends with",
-            Self::Greater => "> greater than",
-            Self::GreaterOrEqual => ">= greater or equal",
-            Self::Less => "< less than",
-            Self::LessOrEqual => "<= less or equal",
-            Self::InList => "IN (..) in list",
-            Self::NotInList => "NOT IN (..) not in list",
-            Self::Between => "BETWEEN between",
-            Self::Regex => "~ matches regex",
-            // The four that are their own English already.
-            other => other.symbol(engine),
+            Self::Equals => tr("= equals"),
+            Self::NotEquals => tr("!= not equals"),
+            Self::Contains => tr("LIKE %..% contains"),
+            Self::NotContains => tr("NOT LIKE %..% not contains"),
+            Self::StartsWith => tr("LIKE ..% starts with"),
+            Self::EndsWith => tr("LIKE %.. ends with"),
+            Self::Greater => tr("> greater than"),
+            Self::GreaterOrEqual => tr(">= greater or equal"),
+            Self::Less => tr("< less than"),
+            Self::LessOrEqual => tr("<= less or equal"),
+            Self::IsNull => tr("is NULL"),
+            Self::IsNotNull => tr("is not NULL"),
+            Self::IsEmpty => tr("is empty"),
+            Self::IsNotEmpty => tr("is not empty"),
+            Self::InList => tr("IN (..) in list"),
+            Self::NotInList => tr("NOT IN (..) not in list"),
+            Self::Between => tr("BETWEEN between"),
+            Self::Regex => tr("~ matches regex"),
         }
     }
 

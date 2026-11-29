@@ -604,11 +604,15 @@ impl Shortcuts {
 
     /// A name no folder has, for one made before it is named.
     pub fn unused_name(&self) -> String {
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let folder = |n: usize| match (n, crate::i18n::language()) {
+            (1, _) => "New Folder".to_string(),
+            (n, crate::i18n::Language::SimplifiedChinese) => format!("新建文件夹 {n}"),
+            (n, _) => format!("New Folder {n}"),
+        };
         (1..)
-            .map(|n| match n {
-                1 => "New Folder".to_string(),
-                n => format!("New Folder {n}"),
-            })
+            .map(folder)
             .find(|name| folder_name_refusal(name, None, &self.folders).is_none())
             .expect("the names run out before the folders do")
     }
@@ -845,17 +849,24 @@ pub fn folder_name_refusal(
     folders: &[Folder],
 ) -> Option<String> {
     if name.is_empty() {
-        return Some("A folder needs a name.".to_string());
+        return Some(crate::i18n::tr("A folder needs a name.").to_string());
     }
     // Any case, as saved queries are: two folders that differ only by case
     // sort as one and read as one.
+    // Chinese and English order the sentence differently, so the two
+    // wordings are spelled out rather than keyed in parts.
     folders
         .iter()
         .find(|folder| {
             Some(folder.name.as_str()) != keeping
                 && folder.name.to_lowercase() == name.to_lowercase()
         })
-        .map(|folder| format!("A folder named {} already exists.", folder.name))
+        .map(|folder| match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("名为 {} 的文件夹已存在。", folder.name)
+            }
+            _ => format!("A folder named {} already exists.", folder.name),
+        })
 }
 
 /// What a row in a folder or the Pinned group stands for.
@@ -1148,7 +1159,9 @@ fn relation_item(
 }
 
 fn category(label: &'static str, schema: &str, children: Vec<TreeItem>) -> TreeItem {
-    TreeItem::new(format!("category-{label}-{schema}"), label)
+    // The id keeps the English, so saved folds and rows keep working; the eye
+    // reads the translation.
+    TreeItem::new(format!("category-{label}-{schema}"), crate::i18n::tr(label))
         .expanded(true)
         .children(children)
 }
@@ -1267,20 +1280,21 @@ pub fn relation_copies(
     kind: RelationKind,
 ) -> [Vec<(&'static str, Option<String>)>; 2] {
     let engine = target.engine;
+    let tr = crate::i18n::tr;
     let mut reads = Vec::new();
     if target.copies_ddl() {
-        reads.push(("Copy DDL", None));
+        reads.push((tr("Copy DDL"), None));
     }
     if let Some(sql) = select_top_sql(engine, schema, relation) {
-        reads.push(("Copy SELECT (Top 100)", Some(sql)));
+        reads.push((tr("Copy SELECT (Top 100)"), Some(sql)));
     }
     let mut writes = Vec::new();
     if let Some(sql) = drop_sql(engine, schema, relation, kind) {
-        writes.push(("Copy DROP", Some(sql)));
+        writes.push((tr("Copy DROP"), Some(sql)));
     }
     if matches!(kind, RelationKind::Table | RelationKind::PartitionedTable) {
         writes.push((
-            "Copy TRUNCATE",
+            tr("Copy TRUNCATE"),
             Some(truncate_sql(engine, schema, relation)),
         ));
     }

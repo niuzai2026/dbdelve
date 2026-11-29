@@ -177,7 +177,13 @@ pub fn config_from_url(url: &str) -> Result<MongoConfig, String> {
         true => address.clone(),
         false => format!("{address}?{options}"),
     })
-    .map_err(|error| format!("Connection URL is invalid: {}", error.kind))?;
+    .map_err(|error| {
+        format!(
+            "{}: {}",
+            crate::i18n::tr("Connection URL is invalid"),
+            error.kind
+        )
+    })?;
 
     let (host, port, srv) = match parsed.host_info {
         HostInfo::DnsRecord(name) => (name, None, true),
@@ -186,15 +192,19 @@ pub fn config_from_url(url: &str) -> Result<MongoConfig, String> {
             // As written: the driver unbrackets an IPv6 seed, and a list needs
             // the brackets back to read its ports.
             [_, _, ..] => (seeds_as_written(&address), None, false),
-            _ => return Err("Connection URL does not name a host and port.".into()),
+            _ => {
+                return Err(crate::i18n::tr("Connection URL does not name a host and port.").into());
+            }
         },
-        _ => return Err("Connection URL does not name a host.".into()),
+        _ => return Err(crate::i18n::tr("Connection URL does not name a host.").into()),
     };
 
     let tls_keys = unchecked || any_name || root_certificate.is_some();
     let sslmode = match tls {
         Some(false) if tls_keys => {
-            return Err("Connection URL sets tls=false beside options for TLS.".into());
+            return Err(
+                crate::i18n::tr("Connection URL sets tls=false beside options for TLS.").into(),
+            );
         }
         Some(false) => SslMode::Disable,
         // A seed list's TLS is off unless asked for, and dbdelve's default
@@ -255,8 +265,10 @@ fn connection_string(config: &MongoConfig) -> Result<String, DbError> {
     let hosts = match (config.srv || config.seed_list(), server.port) {
         (true, Some(_)) => {
             return Err(plain_error(
-                "A port belongs in the host list for a seed list, and an SRV name takes none."
-                    .into(),
+                crate::i18n::tr(
+                    "A port belongs in the host list for a seed list, and an SRV name takes none.",
+                )
+                .into(),
             ));
         }
         (true, None) => host.to_string(),
@@ -649,7 +661,7 @@ impl Connection {
     fn named(&self, database: Option<&str>) -> Result<Database, DbError> {
         match database.unwrap_or(&self.database) {
             "" => Err(plain_error(
-                "No database is selected, so `db` names none.".into(),
+                crate::i18n::tr("No database is selected, so `db` names none.").into(),
             )),
             name => Ok(self.client().database(name)),
         }
@@ -1820,7 +1832,9 @@ impl<'a> Run<'a> {
         };
         match asked {
             // Cancel landed between two statements of one submission.
-            true => Err(plain_error("Cancelled before it was sent.".into())),
+            true => Err(plain_error(
+                crate::i18n::tr("Cancelled before it was sent.").into(),
+            )),
             false => Ok(run),
         }
     }
@@ -2004,7 +2018,9 @@ fn write(run: Run, database: &Database, sent: Document) -> Result<Document, DbEr
         .and_then(|errors| errors.first())
         .and_then(Bson::as_document)
     {
-        let message = error.get_str("errmsg").unwrap_or("A write failed.");
+        let message = error
+            .get_str("errmsg")
+            .unwrap_or(crate::i18n::tr("A write failed."));
         return Err(plain_error(match number(written.get("n")) {
             0 => message.to_string(),
             n => format!("{message}{APPLIED}{n}."),

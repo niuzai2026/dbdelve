@@ -894,7 +894,10 @@ impl Connection {
             std::mem::take(&mut in_flight.cancel_queued)
         };
         let mut guard = locked.map_err(|_| DbError {
-            message: "The connection is unavailable after an earlier internal failure.".into(),
+            message: crate::i18n::tr(
+                "The connection is unavailable after an earlier internal failure.",
+            )
+            .into(),
             position: None,
         })?;
         if cancelled {
@@ -2198,18 +2201,28 @@ fn transaction_outcome(
         // opened all of them.
         match bracketed && before == 0 {
             true => match ask("ROLLBACK") {
-                Some(_) => "The transaction was rolled back: nothing the batch wrote remains.",
-                None => "The transaction the batch opened is still open: the rollback failed too.",
+                Some(_) => crate::i18n::tr(
+                    "The transaction was rolled back: nothing the batch wrote remains.",
+                ),
+                None => crate::i18n::tr(
+                    "The transaction the batch opened is still open: the rollback failed too.",
+                ),
             },
-            false => "The transaction the batch began is still open.",
+            false => crate::i18n::tr("The transaction the batch began is still open."),
         }
     } else if after == 0 && before > 0 {
-        "The transaction that was open before this statement was rolled back, and everything \
-         written in it is gone."
+        crate::i18n::tr(
+            "The transaction that was open before this statement was rolled back, and everything \
+             written in it is gone.",
+        )
     } else if bracketed {
         match before {
-            0 => "The transaction did not commit: nothing the batch wrote remains.",
-            _ => "Nothing the batch wrote remains, and the transaction open before it still is.",
+            0 => {
+                crate::i18n::tr("The transaction did not commit: nothing the batch wrote remains.")
+            }
+            _ => crate::i18n::tr(
+                "Nothing the batch wrote remains, and the transaction open before it still is.",
+            ),
         }
     } else {
         return error;

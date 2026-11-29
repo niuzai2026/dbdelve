@@ -42,13 +42,13 @@ impl Section {
     ];
 
     pub(crate) fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Section::Columns => "Columns",
             Section::Indexes => "Indexes",
             Section::Constraints => "Constraints",
             Section::ForeignKeys => "Foreign keys",
             Section::ReferencedBy => "Referenced by",
-        }
+        })
     }
 
     pub(crate) fn count(self, structure: &Structure) -> usize {

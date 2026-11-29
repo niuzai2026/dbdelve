@@ -532,6 +532,11 @@ pub struct StoredSettings {
     /// below the scalars.
     #[serde(default)]
     pub theme_opacity: Option<HashMap<String, f32>>,
+    /// The language the interface reads, as a BCP 47 tag (`zh-Hans`, `en`).
+    /// Absent in a file written before languages existed, and read as the
+    /// default.
+    #[serde(default)]
+    pub language: Option<String>,
 }
 
 impl StoredSettings {
@@ -776,10 +781,20 @@ pub(crate) fn encode_profiles(list: &ProfileList) -> Result<String, String> {
     // gate before the disk, for any path that reaches here without the form.
     for profile in &list.profiles {
         if let Some(Err(refusal)) = profile.connection.as_deref().map(odbc_string::storable) {
-            return Err(format!(
-                "Could not save the profile list: {}'s connection string cannot be stored. {}",
-                profile.name, refusal.0
-            ));
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            return Err(match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => format!(
+                    "无法保存连接列表：{} 的连接字符串无法存储。{}",
+                    profile.name,
+                    refusal.translated()
+                ),
+                _ => format!(
+                    "Could not save the profile list: {}'s connection string cannot be stored. {}",
+                    profile.name,
+                    refusal.translated()
+                ),
+            });
         }
     }
     if list.unavailable.is_empty() {
@@ -885,18 +900,34 @@ pub(crate) fn through_plugin(
     let plugin = plugins
         .iter()
         .find(|plugin| plugin.id == id)
-        .ok_or_else(|| format!("Needs the {id} plugin"))?;
-    let speaks = speaks.ok_or("Names no SQL dialect")?;
-    let engine = Engine::parse(speaks)
-        .map_err(|_| format!("Made by a newer DBDelve (dialect `{speaks}`)"))?;
+        .ok_or_else(|| {
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => format!("需要 {id} 插件"),
+                _ => format!("Needs the {id} plugin"),
+            }
+        })?;
+    let speaks = speaks.ok_or(crate::i18n::tr("Names no SQL dialect"))?;
+    let engine = Engine::parse(speaks).map_err(|_| match crate::i18n::language() {
+        crate::i18n::Language::SimplifiedChinese => {
+            format!("由更新版本的 DBDelve 制作（方言 `{speaks}`）")
+        }
+        _ => format!("Made by a newer DBDelve (dialect `{speaks}`)"),
+    })?;
     if !engine.speaks_through_plugins() {
-        return Err(format!(
-            "{}'s SQL cannot be spoken through a plugin driver",
-            engine.label()
-        ));
+        return Err(match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("{} 的 SQL 无法通过插件驱动使用", engine.label())
+            }
+            _ => format!(
+                "{}'s SQL cannot be spoken through a plugin driver",
+                engine.label()
+            ),
+        });
     }
-    let connection = connection.ok_or("Names no connection string")?;
-    odbc_string::storable(connection).map_err(|refusal| refusal.0)?;
+    let connection = connection.ok_or(crate::i18n::tr("Names no connection string"))?;
+    odbc_string::storable(connection).map_err(|refusal| refusal.translated())?;
     Ok((plugin, engine))
 }
 
@@ -1125,7 +1156,7 @@ pub fn password(profile_id: &str) -> Result<Option<String>, String> {
         Ok(password) => Ok(Some(password)),
         Err(keyring::Error::NoEntry) => Ok(None),
         Err(keyring::Error::BadEncoding(_)) => {
-            Err("The keychain password is not valid text.".to_string())
+            Err(crate::i18n::tr("The keychain password is not valid text.").to_string())
         }
         Err(error) => Err(format!(
             "Could not read the password from the keychain: {error}"
@@ -1887,7 +1918,7 @@ fn rename_query(from: &Path, to: &Path) -> io::Result<()> {
         let _ = (from, to);
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
-            "An atomic no-overwrite query rename is unavailable on this platform.",
+            crate::i18n::tr("An atomic no-overwrite query rename is unavailable on this platform."),
         ))
     }
 }
@@ -3862,6 +3893,7 @@ open_objects = []
                     "cmd-shift-s".to_string(),
                 )])),
                 theme_opacity: Some(HashMap::from([("Dark".to_string(), 0.6)])),
+                language: Some("zh-Hans".into()),
             }),
             projects: vec![
                 StoredProject {

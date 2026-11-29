@@ -262,13 +262,13 @@ impl RowsAs {
     }
 
     pub fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             RowsAs::Text => "Text",
             RowsAs::Csv => "CSV",
             RowsAs::CsvWithHeader => "CSV with Header",
             RowsAs::Json => "JSON",
             RowsAs::InsertSql => "INSERT SQL",
-        }
+        })
     }
 }
 

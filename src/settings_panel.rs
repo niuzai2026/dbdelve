@@ -19,6 +19,7 @@ use crate::{
     Workspace,
     actions::LimitTarget,
     fuzzy::{Fuzzy, Query},
+    i18n::{self, tr},
     icons::icon,
     keybindings::{self, KeybindingSpec},
     palette::Mode as PaletteMode,
@@ -53,10 +54,10 @@ impl SettingsTab {
 
     fn name(self) -> &'static str {
         match self {
-            Self::General => "General",
-            Self::Appearance => "Appearance",
-            Self::Fonts => "Fonts",
-            Self::Keyboard => "Keyboard",
+            Self::General => tr("General"),
+            Self::Appearance => tr("Appearance"),
+            Self::Fonts => tr("Fonts"),
+            Self::Keyboard => tr("Keyboard"),
         }
     }
 
@@ -71,27 +72,26 @@ impl SettingsTab {
 
     fn title(self) -> &'static str {
         match self {
-            Self::General => "Results, sorting and updates",
-            Self::Appearance => "Theme, glass and titlebar",
-            Self::Fonts => "Faces and sizes",
-            Self::Keyboard => "Shortcuts",
+            Self::General => tr("Results, sorting and updates"),
+            Self::Appearance => tr("Theme, glass and titlebar"),
+            Self::Fonts => tr("Faces and sizes"),
+            Self::Keyboard => tr("Shortcuts"),
         }
     }
 
     fn description(self) -> &'static str {
         match self {
-            Self::General => {
-                "How much a query brings back, how a header click sorts, \
-                 whether DBDelve looks for a new release, and how much it logs."
-            }
+            Self::General => tr(
+                "How much a query brings back, how a header click sorts, whether DBDelve looks for a new release, and how much it logs.",
+            ),
             Self::Appearance => {
-                "What DBDelve looks like, and how much of the desktop shows \
-                 through it."
+                tr("What DBDelve looks like, and how much of the desktop shows through it.")
             }
-            Self::Fonts => "The chrome, the editor and the grid each have their own face and size.",
+            Self::Fonts => {
+                tr("The chrome, the editor and the grid each have their own face and size.")
+            }
             Self::Keyboard => {
-                "Every action you can bind. A change takes effect the next \
-                 time DBDelve starts."
+                tr("Every action you can bind. A change takes effect the next time DBDelve starts.")
             }
         }
     }
@@ -111,6 +111,7 @@ enum SettingId {
     QualifyCompletions,
     CheckForUpdates,
     VerboseLogging,
+    Language,
     MatchSystemAppearance,
     Theme,
     SystemTheme(Appearance),
@@ -152,6 +153,14 @@ fn setting_rows() -> Vec<SettingRow> {
         keywords,
     };
     let mut rows = vec![
+        row(
+            SettingId::Language,
+            SettingsTab::General,
+            "Language",
+            "Language",
+            "The language the interface reads.",
+            &["中文", "chinese", "english", "locale", "i18n", "语言"],
+        ),
         row(
             SettingId::RowLimit,
             SettingsTab::General,
@@ -309,7 +318,7 @@ fn setting_rows() -> Vec<SettingRow> {
                     id: SettingId::Keybinding(spec.id),
                     tab: SettingsTab::Keyboard,
                     group,
-                    title: spec.label,
+                    title: tr(spec.label),
                     description: None,
                     keywords: &[],
                 }),
@@ -327,6 +336,7 @@ fn keyboard_group(context: Option<&'static str>) -> &'static str {
         Some("Editor > Input" | "Input && mode == editor") => "Editor",
         Some("ConnectionForm") => "Connection form",
         Some("Dialog") => "Dialogs",
+        Some("Explorer") => "Explorer",
         Some(other) => other,
     }
 }
@@ -361,11 +371,22 @@ pub(crate) fn filter_settings(
     let mut fuzzy = Fuzzy::new();
     let mut found = Vec::new();
     for row in setting_rows() {
-        let mut fields: Vec<String> = [row.title, row.group, row.tab.name()]
-            .into_iter()
-            .chain(row.keywords.iter().copied())
-            .map(str::to_string)
-            .collect();
+        // The title as it is on screen, and its English key beside it: a row
+        // is found in the language it is read in and in the one it was written
+        // in, while the highlights land on the text that is actually shown.
+        let title = tr(row.title);
+        let mut fields: Vec<String> = [
+            title,
+            row.title,
+            tr(row.group),
+            row.group,
+            tr(row.tab.name()),
+            row.tab.name(),
+        ]
+        .into_iter()
+        .chain(row.keywords.iter().copied())
+        .map(str::to_string)
+        .collect();
         if let SettingId::Keybinding(id) = row.id
             && let Some(spec) = keybinding(id)
         {
@@ -389,7 +410,7 @@ pub(crate) fn filter_settings(
         let title = words
             .iter()
             .filter(|(_, excludes)| !excludes)
-            .flat_map(|(word, _)| fuzzy.highlights(word, row.title))
+            .flat_map(|(word, _)| fuzzy.highlights(word, title))
             .collect();
         found.push(SettingMatch {
             id: row.id,
@@ -540,8 +561,8 @@ pub(crate) fn render_settings_panel(
 fn render_header(workspace: &Workspace, t: Theme, cx: &mut Context<Workspace>) -> impl IntoElement {
     let tile = layout::chrome(layout::PALETTE_TILE_SIZE);
     let close = match chord_hint("show_editor", &workspace.settings.custom_keybindings) {
-        hint if hint.is_empty() => "Close".to_string(),
-        hint => format!("Close ({hint})"),
+        hint if hint.is_empty() => tr("Close").to_string(),
+        hint => format!("{} ({hint})", tr("Close")),
     };
     div()
         .flex_shrink_0()
@@ -570,7 +591,7 @@ fn render_header(workspace: &Workspace, t: Theme, cx: &mut Context<Workspace>) -
                 .flex_1()
                 .text_size(px(layout::chrome(layout::TEXT_LG)))
                 .font_weight(FontWeight::MEDIUM)
-                .child("Settings"),
+                .child(tr("Settings")),
         )
         .child(
             icon_button(
@@ -649,12 +670,12 @@ fn render_no_match(t: Theme) -> impl IntoElement {
         .flex_col()
         .items_center()
         .gap(px(layout::SPACE_XS))
-        .child("No settings match")
+        .child(tr("No settings match"))
         .child(
             div()
                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                 .text_color(t.text_muted)
-                .child("Try another word."),
+                .child(tr("Try another word.")),
         )
 }
 
@@ -708,8 +729,8 @@ fn render_section(
 
 /// A group's label over a well of its rows.
 fn render_group(workspace: &Workspace, rows: &[Shown], cx: &mut Context<Workspace>) -> AnyElement {
-    let t = popup_theme(cx);
-    let label = rows[0].row.group;
+    let theme = popup_theme(cx);
+    let label = tr(rows[0].row.group);
     let rows: Vec<AnyElement> = rows
         .iter()
         .map(|row| render_row(workspace, row.row, row.matched, cx))
@@ -722,10 +743,10 @@ fn render_group(workspace: &Workspace, rows: &[Shown], cx: &mut Context<Workspac
             div()
                 .text_size(px(layout::chrome(layout::TEXT_XS)))
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(t.text_muted)
+                .text_color(theme.text_muted)
                 .child(label),
         )
-        .child(well(t, rows))
+        .child(well(theme, rows))
         .into_any_element()
 }
 
@@ -735,21 +756,22 @@ fn render_row(
     matched: &[Range<usize>],
     cx: &mut Context<Workspace>,
 ) -> AnyElement {
-    let t = popup_theme(cx);
-    let glass_only = row.id == SettingId::Opacity && !t.is_glass;
+    let theme = popup_theme(cx);
+    let glass_only = row.id == SettingId::Opacity && !theme.is_glass;
     let description = row.description.map(|description| {
+        let description = tr(description);
         if glass_only {
-            SharedString::from(format!("{description} Glass themes only."))
+            SharedString::from(format!("{description} {}", tr("Glass themes only.")))
         } else {
             SharedString::from(description)
         }
     });
-    let title = highlighted(row.title, matched, t);
-    let control = render_control(workspace, row.id, t, cx);
+    let title = highlighted(tr(row.title), matched, theme);
+    let control = render_control(workspace, row.id, theme, cx);
     if matches!(row.id, SettingId::Font(_)) {
-        stacked_option_row(title, description, control, t).into_any_element()
+        stacked_option_row(title, description, control, theme).into_any_element()
     } else {
-        option_row(title, description, control, t).into_any_element()
+        option_row(title, description, control, theme).into_any_element()
     }
 }
 
@@ -761,6 +783,24 @@ fn render_control(
 ) -> AnyElement {
     let settings = &workspace.settings;
     match id {
+        SettingId::Language => {
+            let current = settings.language;
+            segmented(t)
+                .children(i18n::Language::ALL.map(|language| {
+                    segmented_choice(
+                        ("language", language as usize),
+                        language.label(),
+                        language == current,
+                        t,
+                    )
+                    .on_click(cx.listener(
+                        move |workspace, _: &ClickEvent, _, cx| {
+                            workspace.set_language(language, cx);
+                        },
+                    ))
+                }))
+                .into_any_element()
+        }
         SettingId::RowLimit => row_limit_menu(
             LimitTarget::Default,
             settings.row_limit,
@@ -775,7 +815,7 @@ fn render_control(
             let client_sort = settings.client_sort;
             segmented(t)
                 .children(
-                    [(false, "Server"), (true, "Client")].map(|(client, label)| {
+                    [(false, tr("Server")), (true, tr("Client"))].map(|(client, label)| {
                         segmented_choice(
                             ("default-sorting", client as usize),
                             label,
@@ -899,11 +939,17 @@ fn render_opacity(workspace: &Workspace, t: Theme, cx: &mut Context<Workspace>) 
                 })),
         )
         .child(
-            button("opacity-reset", "Reset", Tone::Quiet, Control::Compact, t)
-                .disabled(!t.is_glass)
-                .on_click(cx.listener(move |workspace, _: &ClickEvent, window, cx| {
-                    workspace.set_opacity(default_opacity, window, cx);
-                })),
+            button(
+                "opacity-reset",
+                tr("Reset"),
+                Tone::Quiet,
+                Control::Compact,
+                t,
+            )
+            .disabled(!t.is_glass)
+            .on_click(cx.listener(move |workspace, _: &ClickEvent, window, cx| {
+                workspace.set_opacity(default_opacity, window, cx);
+            })),
         )
         .into_any_element()
 }
@@ -972,7 +1018,7 @@ fn render_font(
         t,
     )
     .disabled(size == default)
-    .tooltip(format!("Reset to {default}"))
+    .tooltip(format!("{} {default}", tr("Reset to")))
     .on_click(cx.listener(move |workspace, _: &ClickEvent, _, cx| {
         workspace.set_font_size(slot, default, cx);
     }));
@@ -1009,7 +1055,7 @@ fn render_keybinding(
         return div()
             .text_size(px(layout::chrome(layout::TEXT_SM)))
             .text_color(t.accent)
-            .child("Press any key… (Esc to cancel)")
+            .child(tr("Press any key… (Esc to cancel)"))
             .into_any_element();
     }
     let overrides = &workspace.settings.custom_keybindings;
@@ -1018,7 +1064,7 @@ fn render_keybinding(
         div()
             .text_size(px(layout::chrome(layout::TEXT_SM)))
             .text_color(t.text_faint)
-            .child("Unbound")
+            .child(tr("Unbound"))
     } else {
         div()
             .flex()
@@ -1034,7 +1080,7 @@ fn render_keybinding(
         .child(
             button(
                 SharedString::from(format!("keybind-edit-{id}")),
-                "Edit",
+                tr("Edit"),
                 Tone::Quiet,
                 Control::Compact,
                 t,
@@ -1046,7 +1092,7 @@ fn render_keybinding(
         .children(overrides.contains_key(id).then(|| {
             button(
                 SharedString::from(format!("keybind-reset-{id}")),
-                "Reset",
+                tr("Reset"),
                 Tone::Quiet,
                 Control::Compact,
                 t,
@@ -1133,7 +1179,9 @@ mod tests {
                 SettingId::Keybinding("sort_active_column"),
             ]
         );
-        assert_eq!(found("!keyboard").len(), 14);
+        // One more than before: the language row matches nothing with
+        // "keyboard" in it, so it is listed by the negated word too.
+        assert_eq!(found("!keyboard").len(), 15);
     }
 
     #[test]

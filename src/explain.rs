@@ -227,9 +227,9 @@ fn plan_of(holder: &mongodb::bson::Document, depth: usize, plan: &mut Plan) {
     }
     if let Ok(stats) = holder.get_document("executionStats") {
         for (label, key) in [
-            ("Documents returned", "nReturned"),
-            ("Keys examined", "totalKeysExamined"),
-            ("Documents examined", "totalDocsExamined"),
+            (crate::i18n::tr("Documents returned"), "nReturned"),
+            (crate::i18n::tr("Keys examined"), "totalKeysExamined"),
+            (crate::i18n::tr("Documents examined"), "totalDocsExamined"),
         ] {
             if let Some(value) = stats.get(key).and_then(millis) {
                 plan.summary.push((label.into(), value.to_string()));

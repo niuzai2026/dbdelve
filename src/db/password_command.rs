@@ -364,12 +364,14 @@ fn output(line: &str, within: Duration) -> Result<String, DbError> {
         )));
     }
     let password = String::from_utf8(stdout.last).map_err(|_| {
-        plain_error("The password command printed something that is not text.".into())
+        plain_error(
+            crate::i18n::tr("The password command printed something that is not text.").into(),
+        )
     })?;
     match without_trailing_newlines(password) {
-        password if password.is_empty() => {
-            Err(plain_error("The password command printed nothing.".into()))
-        }
+        password if password.is_empty() => Err(plain_error(
+            crate::i18n::tr("The password command printed nothing.").into(),
+        )),
         password => Ok(password),
     }
 }

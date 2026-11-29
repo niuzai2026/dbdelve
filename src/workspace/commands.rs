@@ -20,7 +20,7 @@ impl Workspace {
         let Some(directory) = crate::logging::directory() else {
             self.help_notice(
                 Status::Failed,
-                "There is no logs folder: the home directory is not set.".into(),
+                crate::i18n::tr("There is no logs folder: the home directory is not set.").into(),
                 cx,
             );
             return;
@@ -50,7 +50,7 @@ impl Workspace {
         )));
         self.help_notice(
             Status::Idle,
-            "Diagnostics copied. Remove anything sensitive before posting.".into(),
+            crate::i18n::tr("Diagnostics copied. Remove anything sensitive before posting.").into(),
             cx,
         );
     }
@@ -212,7 +212,13 @@ impl Workspace {
             .and_then(|profile| profile.session.active_results())
             .and_then(|results| results.read(cx).delegate().column_named(name))
         else {
-            self.note(format!("The rows on screen have no column {name}."), cx);
+            self.note(
+                format!(
+                    "{}{name}",
+                    crate::i18n::tr("The rows on screen have no column ")
+                ),
+                cx,
+            );
             return;
         };
         self.reveal_column(col, window, cx);
@@ -382,7 +388,14 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let finding = format!("Finding {} themes…", source.name());
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let finding = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("正在查找来自 {} 的主题…", source.name())
+            }
+            _ => format!("Finding {} themes…", source.name()),
+        };
         self.note(finding.clone(), cx);
         let found = spawn_blocking(cx.background_executor(), move || source.found());
         cx.spawn_in(window, async move |workspace, cx| {
@@ -455,7 +468,10 @@ impl Workspace {
         // The palette leaves out these rows while an import asks, but this
         // one may have opened before the import began asking.
         if self.pending_import.is_some() && palette::waits_for_import(scope, &command) {
-            self.note("Choose where the imported connections go first.".into(), cx);
+            self.note(
+                crate::i18n::tr("Choose where the imported connections go first.").into(),
+                cx,
+            );
             return;
         }
         self.palette_from_settings = from_settings;
@@ -656,7 +672,17 @@ impl Workspace {
         if let Some(owner) =
             keybindings::conflict(&chord, context, id, &self.settings.custom_keybindings)
         {
-            self.note(format!("\"{chord}\" is already bound to {owner}."), cx);
+            self.note(
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{owner} 已绑定快捷键 {chord}。")
+                    }
+                    _ => format!("\"{chord}\" is already bound to {owner}."),
+                },
+                cx,
+            );
             return;
         }
         self.settings
@@ -664,8 +690,15 @@ impl Workspace {
             .insert(id.to_string(), chord.clone());
         self.refilter_settings(cx);
         self.remember_profiles(cx);
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
         self.note(
-            format!("Bound to {chord}. Restart dbdelve for it to take effect."),
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("已绑定到 {chord}。重启 dbdelve 后生效。")
+                }
+                _ => format!("Bound to {chord}. Restart dbdelve for it to take effect."),
+            },
             cx,
         );
         cx.notify();
@@ -679,7 +712,7 @@ impl Workspace {
         self.refilter_settings(cx);
         self.remember_profiles(cx);
         self.note(
-            "Reset to default. Restart dbdelve for it to take effect.".into(),
+            crate::i18n::tr("Reset to default. Restart dbdelve for it to take effect.").into(),
             cx,
         );
         cx.notify();

@@ -100,7 +100,13 @@ impl Workspace {
         let refetch = match refetch {
             Ok(refetch) => refetch,
             Err(reason) => {
-                self.note(format!("All rows were not exported: {reason}"), cx);
+                self.note(
+                    format!(
+                        "{}{reason}",
+                        crate::i18n::tr("All rows were not exported: ")
+                    ),
+                    cx,
+                );
                 return;
             }
         };
@@ -408,7 +414,9 @@ impl Workspace {
         };
         let engine = profile.config.engine();
         let refusal = match &profile.session.exporting {
-            Some(_) => Some("an export of every row is already running on this connection."),
+            Some(_) => Some(crate::i18n::tr(
+                "an export of every row is already running on this connection.",
+            )),
             None => refetch_refusal(
                 engine,
                 &refetch,
@@ -420,9 +428,12 @@ impl Workspace {
         let connection = profile.connection();
         let refusal = refusal.or(connection
             .is_none()
-            .then_some("the connection is not open."));
+            .then(|| crate::i18n::tr("the connection is not open.")));
         if let Some(reason) = refusal {
-            profile.session.notice = Some(format!("All rows were not exported: {reason}"));
+            profile.session.notice = Some(format!(
+                "{}{reason}",
+                crate::i18n::tr("All rows were not exported: ")
+            ));
             cx.notify();
             return;
         }
@@ -553,23 +564,40 @@ impl Workspace {
         let pending = profile.session.pending_export.as_ref()?;
         let syntax = profile.config.engine().syntax();
         let code = fonts(cx).editor.clone();
-        let shown = format!(
-            "Export {} {} Shown",
-            group_thousands(pending.showing as u64),
-            if pending.showing == 1 { "Row" } else { "Rows" }
-        );
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let shown = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!(
+                    "导出已显示的 {} 行",
+                    group_thousands(pending.showing as u64)
+                )
+            }
+            _ => format!(
+                "Export {} {} Shown",
+                group_thousands(pending.showing as u64),
+                if pending.showing == 1 { "Row" } else { "Rows" }
+            ),
+        };
         let (note, sql) = match &pending.every_row {
             Ok(refetch) => (
-                "Export All Rows runs this statement again, without the row limit, on a \
-                 connection of its own, and writes each row as it arrives."
-                    .to_string(),
+                crate::i18n::tr(
+                    "Export All Rows runs this statement again, without the row limit, on a connection of its own, and writes each row as it arrives.",
+                )
+                .to_string(),
                 Some(code_lines(
                     &refetch.sql,
                     syntax,
                     &cx.theme().highlight_theme,
                 )),
             ),
-            Err(reason) => (format!("All rows cannot be exported: {reason}"), None),
+            Err(reason) => (
+                format!(
+                    "{}{reason}",
+                    crate::i18n::tr("All rows cannot be exported: ")
+                ),
+                None,
+            ),
         };
         let all = pending.every_row.is_ok();
         let workspace = cx.entity().downgrade();
@@ -591,7 +619,7 @@ impl Workspace {
                 .justify_center()
                 .child(
                     dialog(t)
-                        .child(section_label(t, "Export"))
+                        .child(section_label(t, crate::i18n::tr("Export")))
                         .child(muted(pending.situation.clone()))
                         .child(muted(note))
                         // The statement itself, as the run prompt shows it:
@@ -620,7 +648,7 @@ impl Workspace {
                                         if all { 2 } else { 1 },
                                         button(
                                             "cancel-pending-export",
-                                            "Cancel",
+                                            crate::i18n::tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -662,7 +690,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "export-all",
-                                            "Export All Rows",
+                                            crate::i18n::tr("Export All Rows"),
                                             Tone::Primary,
                                             Control::Standard,
                                             t,
@@ -740,34 +768,42 @@ pub(crate) fn refetch_refusal(
     confirmed: &[Destructive],
     in_turn: bool,
 ) -> Option<&'static str> {
+    let tr = crate::i18n::tr;
     let sql = refetch.sql.as_str();
     let verdict = sql::classify(engine, sql);
     if !refetch.generated {
         if verdict.destructive.contains(&Destructive::Unreadable) {
-            return Some("dbdelve can't parse the statement, so it can't tell that it only reads.");
+            return Some(tr(
+                "dbdelve can't parse the statement, so it can't tell that it only reads.",
+            ));
         }
         if verdict.mode != Mode::ReadOnly
             || !verdict.destructive.is_empty()
             || !sql::rerunnable(engine, sql)
         {
-            return Some("the statement writes, and running it again would write again.");
+            return Some(tr(
+                "the statement writes, and running it again would write again.",
+            ));
         }
         if !sql::plain_read(engine, sql) {
-            return Some("the statement reads or changes what only its own session holds.");
+            return Some(tr(
+                "the statement reads or changes what only its own session holds.",
+            ));
         }
         // One statement, as both parsers count: a file holds one result set.
         if !sql::stoppable(engine, sql) {
-            return Some("more than one statement ran together to produce these rows.");
+            return Some(tr(
+                "more than one statement ran together to produce these rows.",
+            ));
         }
     }
     if sql::gate(&verdict, mode, confirmed).is_some() {
-        return Some("this connection's mode would stop the statement.");
+        return Some(tr("this connection's mode would stop the statement."));
     }
     if in_turn {
-        return Some(
-            "this connection has a transaction open or changed session settings, which a \
-             connection of its own would not see.",
-        );
+        return Some(tr(
+            "this connection has a transaction open or changed session settings, which a connection of its own would not see.",
+        ));
     }
     None
 }
@@ -784,29 +820,43 @@ fn log_export(format: FileAs, ended: Result<usize, &Ended>) {
 }
 
 fn exported(rows: usize, format: FileAs, path: &Path) -> String {
-    format!(
-        "Exported {} {} as {} to {}.",
-        group_thousands(rows as u64),
-        if rows == 1 { "row" } else { "rows" },
-        format.extension().to_uppercase(),
-        path.display()
-    )
+    // Chinese and English order the sentence differently, so the two
+    // wordings are spelled out rather than keyed in parts.
+    let tr = crate::i18n::tr;
+    let rows = group_thousands(rows as u64);
+    let ext = format.extension().to_uppercase();
+    let path = path.display();
+    match crate::i18n::language() {
+        crate::i18n::Language::SimplifiedChinese => {
+            format!("已导出 {rows} 行为 {ext} 到 {path}。")
+        }
+        _ => format!("Exported {rows} {} as {ext} to {path}.", tr("rows")),
+    }
 }
 
 impl Ended {
     fn notice(&self, path: &Path) -> String {
+        let path = path.display();
         match self {
-            Ended::Cancelled => format!(
-                "The export was cancelled. Nothing was written to {}.",
-                path.display()
-            ),
+            Ended::Cancelled => match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("导出已取消。未向 {path} 写入任何内容。")
+                }
+                _ => format!("The export was cancelled. Nothing was written to {path}."),
+            },
             Ended::Failed(error) => error.clone(),
         }
     }
 }
 
 fn could_not_write(path: &Path) -> impl Fn(io::Error) -> Ended + '_ {
-    move |error| Ended::Failed(format!("Could not write {}: {error}", path.display()))
+    move |error| {
+        Ended::Failed(format!(
+            "{} {}: {error}",
+            crate::i18n::tr("Could not write"),
+            path.display()
+        ))
+    }
 }
 
 /// Write a file through a hidden sibling, renamed onto `path` only once
@@ -994,7 +1044,7 @@ fn stream(
             let own = stops.get_or_init(|| own);
             if progress.cancelled.load(Ordering::Relaxed) {
                 return Err(DbError {
-                    message: "Cancelled before it was sent.".into(),
+                    message: crate::i18n::tr("Cancelled before it was sent.").into(),
                     position: None,
                 });
             }

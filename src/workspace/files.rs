@@ -117,18 +117,20 @@ impl Workspace {
             return Vec::new();
         }
         let Some(front) = front else {
-            return vec!["Open a connection to open a SQL file in.".to_string()];
+            return vec![crate::i18n::tr("Open a connection to open a SQL file in.").to_string()];
         };
         // Only while the user was waiting on a stalled read could another
         // connection have come to the front, and the files are not theirs.
         if self.profile().map(|profile| &profile.id) != Some(&front) {
-            return vec![
-                "The SQL files were not opened: another connection came to the front while they were read."
-                    .to_string(),
-            ];
+            return vec![crate::i18n::tr(
+                "The SQL files were not opened: another connection came to the front while they were read.",
+            )
+            .to_string()];
         }
         if self.engine().syntax() != db::Syntax::Sql {
-            return vec!["A SQL file opens only on a connection that runs SQL.".to_string()];
+            return vec![
+                crate::i18n::tr("A SQL file opens only on a connection that runs SQL.").to_string(),
+            ];
         }
         let mut refused = Vec::new();
         for text in read {

@@ -172,9 +172,10 @@ impl Target {
         match self.driver {
             Driver::BuiltIn => self.engine.review_notes(sql),
             Driver::Plugin(_) => vec![
-                "Runs as one transaction through the driver. Each statement must change exactly \
-                 one row, or nothing is saved."
-                    .into(),
+                crate::i18n::tr(
+                    "Runs as one transaction through the driver. Each statement must change exactly one row, or nothing is saved.",
+                )
+                .to_string(),
             ],
         }
     }
@@ -300,48 +301,50 @@ pub fn cancel_cost(
     reads: bool,
     statement: &str,
 ) -> Option<String> {
+    let tr = crate::i18n::tr;
     let engine = match target.driver {
         Driver::BuiltIn => target.engine,
         Driver::Plugin(_) => {
             return Some(
-                "A cancel through a plugin driver may abort the transaction it lands in.".into(),
+                tr("A cancel through a plugin driver may abort the transaction it lands in.")
+                    .into(),
             );
         }
     };
     match engine {
         Engine::ClickHouse if crate::sql::mutation_as_dml(engine.spec(), statement).is_some() => {
-            Some("The mutation keeps running in the background; KILL MUTATION stops it.".into())
+            Some(tr("The mutation keeps running in the background; KILL MUTATION stops it.").into())
         }
         Engine::SqlServer => Some(error.message.clone()),
         Engine::Postgres => Some(
-            "A cancel aborts the transaction it lands in: if one was open, it refuses every \
-             statement until a ROLLBACK."
+            tr("A cancel aborts the transaction it lands in: if one was open, it refuses every \
+             statement until a ROLLBACK.")
                 .into(),
         ),
         Engine::Sqlite if !reads => Some(
-            "If the statement was inside a transaction, SQLite rolled the whole transaction \
-             back."
+            tr("If the statement was inside a transaction, SQLite rolled the whole transaction \
+             back.")
                 .into(),
         ),
         Engine::Turso if !reads => Some(
-            "If the statement was inside a transaction, Turso will not commit it: the COMMIT \
-             fails and the transaction is rolled back."
+            tr("If the statement was inside a transaction, Turso will not commit it: the COMMIT \
+             fails and the transaction is rolled back.")
                 .into(),
         ),
         Engine::DuckDb => Some(
-            "A cancel aborts the transaction it lands in: if one was open, it refuses every \
-             statement until a ROLLBACK, and a COMMIT rolls it back."
+            tr("A cancel aborts the transaction it lands in: if one was open, it refuses every \
+             statement until a ROLLBACK, and a COMMIT rolls it back.")
                 .into(),
         ),
         // Redis has no way to stop a command short of ending its session.
         Engine::Redis => Some(
-            "A cancel closes the session it lands on: a MULTI or WATCH it held is gone, and the \
-             next command opens a new one."
+            tr("A cancel closes the session it lands on: a MULTI or WATCH it held is gone, and the \
+             next command opens a new one.")
                 .into(),
         ),
         Engine::ClickHouse if !reads => Some(
-            "ClickHouse has no transaction to roll back: what the statement had already written \
-             stays."
+            tr("ClickHouse has no transaction to roll back: what the statement had already written \
+             stays.")
                 .into(),
         ),
         Engine::ClickHouse

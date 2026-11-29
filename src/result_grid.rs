@@ -2409,19 +2409,29 @@ fn column_menu(
         }
     };
     menu.when(drawn > 1, |menu| {
-        menu.item(PopupMenuItem::new("Hide Column").on_click(relay(ResultGrid::hide_column)))
+        menu.item(
+            PopupMenuItem::new(crate::i18n::tr("Hide Column"))
+                .on_click(relay(ResultGrid::hide_column)),
+        )
     })
     .item(
         PopupMenuItem::new(match pinned {
-            true => "Unpin Column",
-            false => "Pin Column to the Left",
+            true => crate::i18n::tr("Unpin Column"),
+            false => crate::i18n::tr("Pin Column to the Left"),
         })
         .on_click(relay(ResultGrid::toggle_pinned)),
     )
     .when(hidden > 0, |menu| {
         menu.item(
-            PopupMenuItem::new(format!("Show All Columns ({hidden} hidden)"))
-                .on_click(relay(|grid, _| grid.show_all_columns())),
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            PopupMenuItem::new(match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("显示所有列（隐藏 {hidden} 列）")
+                }
+                _ => format!("Show All Columns ({hidden} hidden)"),
+            })
+            .on_click(relay(|grid, _| grid.show_all_columns())),
         )
     })
 }
@@ -2915,15 +2925,16 @@ impl TableDelegate for ResultGrid {
         let Some((row, col)) = self.active else {
             return menu;
         };
+        let tr = crate::i18n::tr;
         let stages: Vec<(&str, Box<dyn gpui::Action>)> = match self.editable(row, col) {
             false => Vec::new(),
             true => [
                 self.offers_null(col)
-                    .then(|| ("Set Value to NULL", Box::new(crate::SetNull) as _)),
+                    .then(|| (tr("Set Value to NULL"), Box::new(crate::SetNull) as _)),
                 self.offers_empty(col)
-                    .then(|| ("Set Value to Empty", Box::new(crate::SetEmpty) as _)),
+                    .then(|| (tr("Set Value to Empty"), Box::new(crate::SetEmpty) as _)),
                 self.offers_default(col)
-                    .then(|| ("Set Value to Default", Box::new(crate::SetDefault) as _)),
+                    .then(|| (tr("Set Value to Default"), Box::new(crate::SetDefault) as _)),
             ]
             .into_iter()
             .flatten()
@@ -2953,8 +2964,8 @@ impl TableDelegate for ResultGrid {
         // submenu's own "Text" entry already puts the same TSV on the
         // clipboard.
         let rows_as_label = match self.selected_row_indices().len() {
-            1 => "Copy Row As",
-            _ => "Copy Rows As",
+            1 => crate::i18n::tr("Copy Row As"),
+            _ => crate::i18n::tr("Copy Rows As"),
         };
         let hidden = self.hidden_columns();
         let name = &self.result.columns[col].name;
@@ -2962,9 +2973,15 @@ impl TableDelegate for ResultGrid {
         // could not say.
         let opens = self.opens(row).map(|name| {
             let short: String = name.chars().take(OPEN_LABEL_CHARS).collect();
-            match short.len() < name.len() {
-                true => format!("Open \u{201c}{short}\u{2026}\u{201d}"),
-                false => format!("Open \u{201c}{name}\u{201d}"),
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese if short.len() < name.len() => {
+                    format!("打开 \u{201c}{short}\u{2026}\u{201d}")
+                }
+                crate::i18n::Language::SimplifiedChinese => format!("打开 \u{201c}{name}\u{201d}"),
+                _ if short.len() < name.len() => format!("Open \u{201c}{short}\u{2026}\u{201d}"),
+                _ => format!("Open \u{201c}{name}\u{201d}"),
             }
         });
         let menu = menu
@@ -2973,34 +2990,61 @@ impl TableDelegate for ResultGrid {
                 menu.menu(label, Box::new(crate::FollowForeignKey))
                     .separator()
             })
-            .menu("Copy", Box::new(crate::CopySelection))
+            .menu(crate::i18n::tr("Copy"), Box::new(crate::CopySelection))
             // "Copy" is the cell itself until rows are picked.
             .when(self.copies_rows(), |menu| {
-                menu.menu("Copy Cell", Box::new(crate::CopyCell))
+                menu.menu(crate::i18n::tr("Copy Cell"), Box::new(crate::CopyCell))
             })
             .item(PopupMenuItem::submenu(rows_as_label, rows_as))
             .when(self.takes_imports(), |menu| {
-                menu.menu("Paste Rows…", Box::new(crate::ImportRowsFromClipboard))
+                menu.menu(
+                    crate::i18n::tr("Paste Rows…"),
+                    Box::new(crate::ImportRowsFromClipboard),
+                )
             })
             .separator()
             // Named, because the row is what lights up under a right click and
             // the column these act on is only the cell's.
             .when(self.view.len() > 1, |menu| {
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
                 menu.menu(
-                    format!("Hide Column \u{201c}{name}\u{201d}"),
+                    match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("隐藏列 \u{201c}{name}\u{201d}")
+                        }
+                        _ => format!("Hide Column \u{201c}{name}\u{201d}"),
+                    },
                     Box::new(crate::HideColumn),
                 )
             })
             .menu(
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
                 match self.is_pinned(col) {
-                    true => format!("Unpin Column \u{201c}{name}\u{201d}"),
-                    false => format!("Pin Column \u{201c}{name}\u{201d} to the Left"),
+                    true => match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("取消固定列 \u{201c}{name}\u{201d}")
+                        }
+                        _ => format!("Unpin Column \u{201c}{name}\u{201d}"),
+                    },
+                    false => match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("将列 \u{201c}{name}\u{201d} 固定到左侧")
+                        }
+                        _ => format!("Pin Column \u{201c}{name}\u{201d} to the Left"),
+                    },
                 },
                 Box::new(crate::TogglePinColumn),
             )
             .when(hidden > 0, |menu| {
                 menu.menu(
-                    format!("Show All Columns ({hidden} hidden)"),
+                    match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("显示所有列（隐藏 {hidden} 列）")
+                        }
+                        _ => format!("Show All Columns ({hidden} hidden)"),
+                    },
                     Box::new(crate::ShowAllColumns),
                 )
             })

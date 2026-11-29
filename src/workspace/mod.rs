@@ -83,6 +83,10 @@ pub(crate) struct Settings {
     /// Keybinding overrides, keyed by action id. Applied to the keymap on
     /// the next launch -- see `src/keybindings.rs`.
     pub(crate) custom_keybindings: HashMap<String, String>,
+    /// The language the chrome reads, applied through `i18n::set_language`
+    /// wherever strings are drawn. Shown in Settings > General and written
+    /// back like everything else here.
+    pub(crate) language: i18n::Language,
 }
 
 impl Settings {
@@ -118,6 +122,7 @@ impl Default for Settings {
             verbose_logging: false,
             welcomed: false,
             custom_keybindings: HashMap::new(),
+            language: i18n::Language::default(),
         }
     }
 }
@@ -381,7 +386,7 @@ impl Workspace {
     ) -> Self {
         let row_panel_search = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Filter columns and values…")
+                .placeholder(crate::i18n::tr("Filter columns and values…"))
                 .clean_on_escape()
         });
         cx.subscribe(
@@ -397,8 +402,8 @@ impl Workspace {
             },
         )
         .detach();
-        let settings_search =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Search settings"));
+        let settings_search = cx
+            .new(|cx| InputState::new(window, cx).placeholder(crate::i18n::tr("Search settings")));
         cx.subscribe(&settings_search, |workspace, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 workspace.search_settings(cx);
@@ -407,7 +412,7 @@ impl Workspace {
         .detach();
         let welcome_url = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Paste a connection URL")
+                .placeholder(crate::i18n::tr("Paste a connection URL"))
                 .clean_on_escape()
         });
         cx.subscribe_in(
@@ -607,6 +612,15 @@ impl Workspace {
                     .custom_keybindings
                     .clone()
                     .unwrap_or_default();
+                // The same value `main` settled on when it read this file, so
+                // nothing here has to reorder the menus; setting it keeps a
+                // launch whose peek failed on the default.
+                workspace.settings.language = stored_settings
+                    .language
+                    .as_deref()
+                    .and_then(i18n::Language::from_stored_id)
+                    .unwrap_or_default();
+                i18n::set_language(workspace.settings.language);
                 // Ahead of the restore, which must not prune grids an
                 // unavailable profile under the same id still owns.
                 workspace.unavailable = unavailable;
@@ -1020,6 +1034,19 @@ impl Workspace {
             return;
         }
         self.settings.check_for_updates = check;
+        self.remember_profiles(cx);
+        cx.notify();
+    }
+
+    pub(crate) fn set_language(&mut self, language: i18n::Language, cx: &mut Context<Self>) {
+        if self.settings.language == language {
+            return;
+        }
+        self.settings.language = language;
+        i18n::set_language(language);
+        // The menu bar was spelled in the old language and is not redrawn
+        // through the workspace's render, so it is set again here.
+        cx.set_menus(crate::app_menus(self.menu_imports_rows));
         self.remember_profiles(cx);
         cx.notify();
     }
@@ -1572,17 +1599,23 @@ impl Render for Workspace {
                             .gap(px(layout::SPACE_SM))
                             .child(div().whitespace_nowrap().text_color(t.text_faint).child(
                                 match cancelling {
-                                    true => "Cancelling count…",
-                                    false => "Counting rows…",
+                                    true => crate::i18n::tr("Cancelling count…"),
+                                    false => crate::i18n::tr("Counting rows…"),
                                 },
                             ))
                             .children((!cancelling).then(|| {
-                                button("cancel-count", "Cancel", Tone::Quiet, Control::Compact, t)
-                                    .on_click(move |_, _, cx| {
-                                        _ = workspace.update(cx, |workspace, cx| {
-                                            workspace.cancel_count(id, cx);
-                                        });
-                                    })
+                                button(
+                                    "cancel-count",
+                                    crate::i18n::tr("Cancel"),
+                                    Tone::Quiet,
+                                    Control::Compact,
+                                    t,
+                                )
+                                .on_click(move |_, _, cx| {
+                                    _ = workspace.update(cx, |workspace, cx| {
+                                        workspace.cancel_count(id, cx);
+                                    });
+                                })
                             }))
                             .into_any_element(),
                     ),
@@ -1590,55 +1623,76 @@ impl Render for Workspace {
                     _ => {
                         let sql = explorer::count_sql(engine, &tab.schema, &tab.name, filter);
                         Some(
-                            button("count-rows", "Count", Tone::Quiet, Control::Compact, t)
-                                .tooltip(sql)
-                                .on_click(move |_, _, cx| {
-                                    _ = workspace.update(cx, |workspace, cx| {
-                                        workspace.count_rows(id, cx);
-                                    });
-                                })
-                                .into_any_element(),
+                            button(
+                                "count-rows",
+                                crate::i18n::tr("Count"),
+                                Tone::Quiet,
+                                Control::Compact,
+                                t,
+                            )
+                            .tooltip(sql)
+                            .on_click(move |_, _, cx| {
+                                _ = workspace.update(cx, |workspace, cx| {
+                                    workspace.count_rows(id, cx);
+                                });
+                            })
+                            .into_any_element(),
                         )
                     }
                 }
             });
         // Read off the writer's counter, on the half-second tick its start set
         // going: the rows go to the file, never through anything that redraws.
-        let export_status =
-            profile.session.exporting.as_ref().map(|exporting| {
-                let cancelling = exporting
-                    .progress
-                    .cancelled
-                    .load(std::sync::atomic::Ordering::Relaxed);
-                let rows = exporting
-                    .progress
-                    .rows
-                    .load(std::sync::atomic::Ordering::Relaxed);
-                let workspace = cx.entity().downgrade();
-                div()
-                    .flex_shrink_0()
-                    .flex()
-                    .items_center()
-                    .gap(px(layout::SPACE_SM))
-                    .child(div().whitespace_nowrap().text_color(t.text_faint).child(
-                        match cancelling {
-                            true => format!("Cancelling the export to {}…", exporting.file),
-                            false => format!(
-                                "Exporting to {}… {} {}",
-                                exporting.file,
-                                group_thousands(rows as u64),
-                                if rows == 1 { "row" } else { "rows" }
-                            ),
-                        },
-                    ))
-                    .children((!cancelling).then(|| {
-                        button("cancel-export", "Cancel", Tone::Quiet, Control::Compact, t)
-                            .on_click(move |_, _, cx| {
-                                _ = workspace
-                                    .update(cx, |workspace, cx| workspace.cancel_export(cx));
-                            })
-                    }))
-            });
+        let export_status = profile.session.exporting.as_ref().map(|exporting| {
+            let cancelling = exporting
+                .progress
+                .cancelled
+                .load(std::sync::atomic::Ordering::Relaxed);
+            let rows = exporting
+                .progress
+                .rows
+                .load(std::sync::atomic::Ordering::Relaxed);
+            let workspace = cx.entity().downgrade();
+            div()
+                .flex_shrink_0()
+                .flex()
+                .items_center()
+                .gap(px(layout::SPACE_SM))
+                .child(div().whitespace_nowrap().text_color(t.text_faint).child(
+                    // Chinese and English order the sentence differently,
+                    // so the two wordings are spelled out rather than keyed
+                    // in parts.
+                    match (cancelling, crate::i18n::language()) {
+                        (true, crate::i18n::Language::SimplifiedChinese) => {
+                            format!("正在取消向 {} 的导出…", exporting.file)
+                        }
+                        (true, _) => format!("Cancelling the export to {}…", exporting.file),
+                        (false, crate::i18n::Language::SimplifiedChinese) => format!(
+                            "正在导出到 {}… {} 行",
+                            exporting.file,
+                            group_thousands(rows as u64)
+                        ),
+                        (false, _) => format!(
+                            "Exporting to {}… {} {}",
+                            exporting.file,
+                            group_thousands(rows as u64),
+                            if rows == 1 { "row" } else { "rows" }
+                        ),
+                    },
+                ))
+                .children((!cancelling).then(|| {
+                    button(
+                        "cancel-export",
+                        crate::i18n::tr("Cancel"),
+                        Tone::Quiet,
+                        Control::Compact,
+                        t,
+                    )
+                    .on_click(move |_, _, cx| {
+                        _ = workspace.update(cx, |workspace, cx| workspace.cancel_export(cx));
+                    })
+                }))
+        });
         let query_status = match profile.session.active_query() {
             Some(QueryState::Complete {
                 rows,
@@ -1871,18 +1925,27 @@ impl Render for Workspace {
                             })
                         }))
                         .children(import_menu.map(|grid| {
-                            button("import-rows", "Import", Tone::Quiet, Control::Compact, t)
-                                .debug_selector(|| "import-rows".into())
-                                .child(
-                                    icon(icon::CHEVRON_DOWN)
-                                        .size(px(layout::chrome(layout::ICON_SIZE)))
-                                        .text_color(t.text_faint),
-                                )
-                                .dropdown_menu(move |menu, _, _| {
-                                    menu.action_context(grid.clone())
-                                        .menu("From Clipboard", Box::new(ImportRowsFromClipboard))
-                                        .menu("From File…", Box::new(ImportRows))
-                                })
+                            button(
+                                "import-rows",
+                                crate::i18n::tr("Import"),
+                                Tone::Quiet,
+                                Control::Compact,
+                                t,
+                            )
+                            .debug_selector(|| "import-rows".into())
+                            .child(
+                                icon(icon::CHEVRON_DOWN)
+                                    .size(px(layout::chrome(layout::ICON_SIZE)))
+                                    .text_color(t.text_faint),
+                            )
+                            .dropdown_menu(move |menu, _, _| {
+                                menu.action_context(grid.clone())
+                                    .menu(
+                                        crate::i18n::tr("From Clipboard"),
+                                        Box::new(ImportRowsFromClipboard),
+                                    )
+                                    .menu(crate::i18n::tr("From File…"), Box::new(ImportRows))
+                            })
                         }))
                         // Not beside pending edits: these write the rows as
                         // fetched, not the values on screen, and the review
@@ -1892,16 +1955,20 @@ impl Render for Workspace {
                                 workspace: copy_menu_workspace.clone(),
                                 sql: engine.syntax() == db::Syntax::Sql,
                             };
-                            button("export-results", "Export", Tone::Quiet, Control::Compact, t)
-                                .debug_selector(|| "export-results".into())
-                                .child(
-                                    icon(icon::CHEVRON_DOWN)
-                                        .size(px(layout::chrome(layout::ICON_SIZE)))
-                                        .text_color(t.text_faint),
-                                )
-                                .dropdown_menu(move |menu, window, cx| {
-                                    export.build(menu, window, cx)
-                                })
+                            button(
+                                "export-results",
+                                crate::i18n::tr("Export"),
+                                Tone::Quiet,
+                                Control::Compact,
+                                t,
+                            )
+                            .debug_selector(|| "export-results".into())
+                            .child(
+                                icon(icon::CHEVRON_DOWN)
+                                    .size(px(layout::chrome(layout::ICON_SIZE)))
+                                    .text_color(t.text_faint),
+                            )
+                            .dropdown_menu(move |menu, window, cx| export.build(menu, window, cx))
                         }))
                         .children(structure_copies.map(|(ddl, insert)| {
                             div()
@@ -1911,7 +1978,7 @@ impl Render for Workspace {
                                 .children(ddl.map(|(schema, relation, kind)| {
                                     button(
                                         "copy-create",
-                                        "Copy CREATE",
+                                        crate::i18n::tr("Copy CREATE"),
                                         Tone::Quiet,
                                         Control::Compact,
                                         t,
@@ -1929,7 +1996,7 @@ impl Render for Workspace {
                                 .children(insert.then(|| {
                                     button(
                                         "copy-insert",
-                                        "Copy INSERT",
+                                        crate::i18n::tr("Copy INSERT"),
                                         Tone::Quiet,
                                         Control::Compact,
                                         t,
@@ -1952,10 +2019,18 @@ impl Render for Workspace {
                                 .text_ellipsis()
                                 .whitespace_nowrap()
                                 .text_color(t.text_muted)
-                                .child(format!(
-                                    "{pending_count} pending {}",
-                                    if pending_count == 1 { "edit" } else { "edits" }
-                                ));
+                                // Chinese and English order the sentence
+                                // differently, so the two wordings are spelled
+                                // out rather than keyed in parts.
+                                .child(match crate::i18n::language() {
+                                    crate::i18n::Language::SimplifiedChinese => {
+                                        format!("有 {pending_count} 处待应用的修改")
+                                    }
+                                    _ => format!(
+                                        "{pending_count} pending {}",
+                                        if pending_count == 1 { "edit" } else { "edits" }
+                                    ),
+                                });
                             div()
                                 .min_w_0()
                                 .flex()
@@ -1968,7 +2043,7 @@ impl Render for Workspace {
                                         Control::Compact,
                                         t,
                                     )
-                                    .tooltip("Previous edit")
+                                    .tooltip(crate::i18n::tr("Previous edit"))
                                     .on_click(
                                         move |_, window, cx| {
                                             _ = previous_workspace.update(cx, |workspace, cx| {
@@ -1986,7 +2061,7 @@ impl Render for Workspace {
                                         Control::Compact,
                                         t,
                                     )
-                                    .tooltip("Next edit")
+                                    .tooltip(crate::i18n::tr("Next edit"))
                                     .on_click(
                                         move |_, window, cx| {
                                             _ = next_workspace.update(cx, |workspace, cx| {
@@ -1998,17 +2073,23 @@ impl Render for Workspace {
                                 .into_any_element()
                         }))
                         .children(has_pending.then(|| {
-                            button("discard-edits", "Discard", Tone::Quiet, Control::Compact, t)
-                                .on_click(move |_, window, cx| {
-                                    _ = discard_workspace.update(cx, |workspace, cx| {
-                                        workspace.discard_edits(&DiscardEdits, window, cx);
-                                    });
-                                })
+                            button(
+                                "discard-edits",
+                                crate::i18n::tr("Discard"),
+                                Tone::Quiet,
+                                Control::Compact,
+                                t,
+                            )
+                            .on_click(move |_, window, cx| {
+                                _ = discard_workspace.update(cx, |workspace, cx| {
+                                    workspace.discard_edits(&DiscardEdits, window, cx);
+                                });
+                            })
                         }))
                         .children(has_pending.then(|| {
                             button(
                                 "apply-edits",
-                                "Apply edits",
+                                crate::i18n::tr("Apply edits"),
                                 Tone::Primary,
                                 Control::Compact,
                                 t,
@@ -2229,7 +2310,8 @@ impl Render for Workspace {
                             } else {
                                 menu.separator().menu(
                                     format!(
-                                        "Reset silenced confirmations ({})",
+                                        "{} ({})",
+                                        crate::i18n::tr("Reset silenced confirmations"),
                                         silenced.join(", ")
                                     ),
                                     Box::new(ResetConfirmations),
@@ -2248,7 +2330,7 @@ impl Render for Workspace {
                         .occlude()
                         .child(
                             icon_button("new-query", icon::PLUS, Tone::Quiet, Control::Compact, t)
-                                .tooltip_with_action("New query", &NewQuery, None)
+                                .tooltip_with_action(crate::i18n::tr("New query"), &NewQuery, None)
                                 .on_click(cx.listener(|workspace, _, window, cx| {
                                     workspace.new_query(&NewQuery, window, cx);
                                 })),
@@ -2262,11 +2344,15 @@ impl Render for Workspace {
                         .ml_auto()
                         .child(ui::update_pill(t, &release.version).dropdown_menu(
                             move |menu, _, _| {
-                                menu.label("Update it with your package manager,")
-                                    .label("or download it from GitHub.")
+                                menu.label(crate::i18n::tr("Update it with your package manager,"))
+                                    .label(crate::i18n::tr("or download it from GitHub."))
                                     .separator()
                                     .link(
-                                        format!("Download {}", release.version),
+                                        format!(
+                                            "{} {}",
+                                            crate::i18n::tr("Download"),
+                                            release.version
+                                        ),
                                         release.url.clone(),
                                     )
                             },
@@ -2299,7 +2385,7 @@ impl Render for Workspace {
                         Control::Compact,
                         t,
                     )
-                    .tooltip("Settings")
+                    .tooltip(crate::i18n::tr("Settings"))
                     .on_click(|_, window, cx| {
                         window.dispatch_action(Box::new(OpenSettings), cx);
                     })

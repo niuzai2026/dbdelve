@@ -15,6 +15,30 @@ use std::{net::SocketAddr, ops::Range};
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Refusal(pub String);
 
+impl Refusal {
+    /// The sentence in the interface language. `tr` is an exact-match lookup,
+    /// so sentences keyed in the dictionary come back translated and the rest
+    /// -- those that interpolate a value -- fall back to their English wording.
+    pub(crate) fn translated(&self) -> String {
+        // The one sentence that interpolates a value is spelled out rather
+        // than keyed in parts.
+        if let Some(address) = self.0.strip_suffix(
+            " names another address that the tunnel would not carry, so the driver could \
+             dial it directly. Remove it to use a tunnel.",
+        ) {
+            return match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!(
+                        "{address} 指向了隧道不会转发的其他地址，驱动会直接拨号连接它。请移除它再使用隧道。"
+                    )
+                }
+                _ => self.0.clone(),
+            };
+        }
+        crate::i18n::tr_owned(&self.0)
+    }
+}
+
 /// Where the string says the driver will connect.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Endpoint {

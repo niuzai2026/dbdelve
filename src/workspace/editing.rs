@@ -24,7 +24,7 @@ impl Workspace {
             .and_then(|profile| profile.session.active_object())
             .is_some_and(|tab| matches!(tab.body, ObjectBody::Structure { .. }))
         {
-            self.note("Switch to Data to add a row.".into(), cx);
+            self.note(crate::i18n::tr("Switch to Data to add a row.").into(), cx);
             return;
         }
         if !self.require(Mode::ReadWrite, cx) {
@@ -57,7 +57,7 @@ impl Workspace {
                     ObjectBody::Structure { .. } | ObjectBody::Routine(_) => return,
                 };
                 if !tab.takes_inserts(self.target()) {
-                    self.note("This view takes no inserts.".into(), cx);
+                    self.note(crate::i18n::tr("This view takes no inserts.").into(), cx);
                     return;
                 }
                 // The columns are the form: without them there is nothing to
@@ -81,7 +81,7 @@ impl Workspace {
             // table, which is never so for a join or a computed result.
             Tab::Query(_) => {
                 let Some(target) = profile.session.query_insert_target(self.target(), cx) else {
-                    self.note("These rows take no new row.".into(), cx);
+                    self.note(crate::i18n::tr("These rows take no new row.").into(), cx);
                     return;
                 };
                 target
@@ -317,7 +317,15 @@ impl Workspace {
             return;
         }
         let Some(page) = typed_page(&typed) else {
-            self.note(format!("{typed} is not a page number."), cx);
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            self.note(
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => format!("{typed} 不是页码。"),
+                    _ => format!("{typed} is not a page number."),
+                },
+                cx,
+            );
             return;
         };
         self.requery_relation(
@@ -890,7 +898,7 @@ impl Workspace {
         // cell already holds -- which changes nothing -- does not ask a
         // Read-only connection to raise its mode for it.
         if self.require(Mode::ReadWrite, cx) {
-            self.note("This column cannot be edited.".into(), cx);
+            self.note(crate::i18n::tr("This column cannot be edited.").into(), cx);
         }
         false
     }
@@ -1192,7 +1200,10 @@ impl Workspace {
             .as_ref()
             .is_some_and(|form| form.tab == profile.session.active)
         {
-            self.note("Close the new row form before deleting a row.".into(), cx);
+            self.note(
+                crate::i18n::tr("Close the new row form before deleting a row.").into(),
+                cx,
+            );
             return;
         }
         // Browsing surfaces only. A query tab's grid is a view of the user's own
@@ -1202,7 +1213,10 @@ impl Workspace {
         // relation's is and the buffer is left be.
         if !matches!(tab, Tab::Object(_)) && !target.edits_query_rows() {
             self.note(
-                "Deleting a row is offered on a table's rows, not on a query's results.".into(),
+                crate::i18n::tr(
+                    "Deleting a row is offered on a table's rows, not on a query's results.",
+                )
+                .into(),
                 cx,
             );
             return;

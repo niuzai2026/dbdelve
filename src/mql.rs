@@ -127,7 +127,9 @@ pub(crate) struct ParseError {
 
 fn error(at: usize, message: impl Into<String>) -> ParseError {
     ParseError {
-        message: message.into(),
+        // The exact-match dictionary takes the fixed sentences; those that
+        // interpolate a token come back as they went in.
+        message: crate::i18n::tr_owned(&message.into()),
         at,
     }
 }

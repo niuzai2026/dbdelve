@@ -438,8 +438,8 @@ impl PostgresConfig {
 }
 
 pub fn config_from_url(url: &str) -> Result<PostgresConfig, String> {
-    let url_parts =
-        url::Url::parse(url).map_err(|error| format!("Connection URL is invalid: {error}"))?;
+    let url_parts = url::Url::parse(url)
+        .map_err(|error| format!("{}: {error}", crate::i18n::tr("Connection URL is invalid")))?;
     let has_explicit_port = url_parts.port().is_some()
         || url_parts
             .query_pairs()
@@ -477,7 +477,7 @@ pub fn config_from_url(url: &str) -> Result<PostgresConfig, String> {
     let parsed: tokio_postgres::Config = for_driver
         .as_str()
         .parse()
-        .map_err(|error| format!("Connection URL is invalid: {error}"))?;
+        .map_err(|error| format!("{}: {error}", crate::i18n::tr("Connection URL is invalid")))?;
     // Rule 6: a profile has no way to hold "not said", so `prefer`, the default,
     // reads as that beside a service and the service's own mode would replace it.
     if service.is_some()
@@ -492,23 +492,27 @@ pub fn config_from_url(url: &str) -> Result<PostgresConfig, String> {
     let host = match parsed.get_hosts() {
         [Host::Tcp(host)] => host.clone(),
         [] if service.is_some() => String::new(),
-        [] => return Err("Connection URL does not contain a host.".into()),
+        [] => return Err(crate::i18n::tr("Connection URL does not contain a host.").into()),
         #[cfg(unix)]
-        [Host::Unix(_)] => return Err("Connection URL contains a Unix socket host.".into()),
-        _ => return Err("Connection URL contains more than one host.".into()),
+        [Host::Unix(_)] => {
+            return Err(crate::i18n::tr("Connection URL contains a Unix socket host.").into());
+        }
+        _ => return Err(crate::i18n::tr("Connection URL contains more than one host.").into()),
     };
     let database = parsed.get_dbname().unwrap_or_default().to_string();
     let user = match parsed.get_user().filter(|value| !value.is_empty()) {
         Some(user) => user.to_string(),
         None if service.is_some() => String::new(),
-        None => return Err("Connection URL does not contain a username.".into()),
+        None => return Err(crate::i18n::tr("Connection URL does not contain a username.").into()),
     };
     let password = parsed
         .get_password()
         .map(|password| {
             std::str::from_utf8(password)
                 .map(str::to_string)
-                .map_err(|_| "Connection URL password is not valid UTF-8.".to_string())
+                .map_err(|_| {
+                    crate::i18n::tr("Connection URL password is not valid UTF-8.").to_string()
+                })
         })
         .transpose()?
         .unwrap_or_default();
@@ -614,7 +618,10 @@ fn set_search_path(client: &mut Client, schema: &str) -> Result<(), DbError> {
     {
         true => Ok(()),
         false => Err(plain_error(
-            "A transaction is open on this connection, so the schema was not switched.".into(),
+            crate::i18n::tr(
+                "A transaction is open on this connection, so the schema was not switched.",
+            )
+            .into(),
         )),
     }
 }
@@ -1056,7 +1063,10 @@ impl Connection {
     /// is undone with it, as one they typed would be.
     pub fn apply_schema(&self) -> Result<(), DbError> {
         let mut client = self.client.lock().map_err(|_| DbError {
-            message: "The connection is unavailable after an earlier internal failure.".into(),
+            message: crate::i18n::tr(
+                "The connection is unavailable after an earlier internal failure.",
+            )
+            .into(),
             position: None,
         })?;
         // Read only once the session is held: two switches whose threads take
@@ -1154,7 +1164,10 @@ impl Connection {
 
     fn run(&self, sql: &str, typed: bool, fetch: Fetch) -> Result<QueryResult, DbError> {
         let mut client = self.client.lock().map_err(|_| DbError {
-            message: "The connection is unavailable after an earlier internal failure.".into(),
+            message: crate::i18n::tr(
+                "The connection is unavailable after an earlier internal failure.",
+            )
+            .into(),
             position: None,
         })?;
         fetch.hold()?;

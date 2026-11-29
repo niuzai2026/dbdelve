@@ -438,7 +438,9 @@ impl Connection {
         let (in_flight, answers) = {
             let mut run = claims(cancel);
             if run.asked {
-                return Err(failure("Cancelled before it was sent.".into()));
+                return Err(failure(
+                    crate::i18n::tr("Cancelled before it was sent.").into(),
+                ));
             }
             let sent = self.host.request(request)?;
             // Opening is marked once sent, ending only once answered (in

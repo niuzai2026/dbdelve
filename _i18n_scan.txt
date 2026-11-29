@@ -1,0 +1,2412 @@
+﻿== completion.rs (14)
+   CROSS JOIN
+   FULL JOIN
+   GROUP BY
+   INNER JOIN
+   INSERT INTO
+   IS NOT NULL
+   IS NULL
+   LEFT JOIN
+   NULLS FIRST
+   NULLS LAST
+   ORDER BY
+   PARTITION BY
+   RIGHT JOIN
+   UNION ALL
+== connection_form.rs (2)
+   The tunnel forwards to {}:{}; {keys} pointed at it when connecting.
+   Connected to {} through {}.
+== explain.rs (21)
+   Documents returned
+   Keys examined
+   Documents examined
+   QUERY PLAN
+   Execution Time
+   Bitmap Index Scan
+   Index Cond
+   Recheck Cond
+   Hash Cond
+   Merge Cond
+   TID Cond
+   Join Filter
+   One-Time Filter
+   Run Condition
+   Sort Key
+   Presorted Key
+   Group Key
+   Hash Key
+   Cache Key
+   Order By
+   Rows Removed by 
+== explorer.rs (16)
+   Partitioned Tables
+   Materialized Views
+   Foreign Tables
+   New Folder
+   New Folder {n}
+   A folder named {} already exists.
+   SELECT *{}
+   SELECT TOP 100 * FROM {}
+   MATERIALIZED VIEW
+   FOREIGN TABLE
+   EXTERNAL TABLE
+   DROP {keyword} {};
+   TRUNCATE TABLE {qualified};
+   DELETE FROM {qualified};
+   SELECT 1{} LIMIT 1
+   SELECT {}{}
+== export.rs (3)
+   SET IDENTITY_INSERT {into} ON;\n
+   SET IDENTITY_INSERT {into} OFF;\n
+   INSERT INTO {into} ({names}){overriding} VALUES (
+== filter.rs (20)
+   LIKE %..%
+   NOT LIKE %..%
+   LIKE ..%
+   LIKE %..
+   IN (..)
+   NOT IN (..)
+   LIKE %..% contains
+   NOT LIKE %..% not contains
+   LIKE ..% starts with
+   LIKE %.. ends with
+   IN (..) in list
+   NOT IN (..) not in list
+   BETWEEN between
+   NOT IN
+   REGEXP_LIKE({name}, {})
+   REGEXP_INSTR({name}, {}) > 0
+   REGEXP_COUNT({name}, {}) > 0
+   CAST({name} AS VARCHAR)
+   NOT 
+   Generic SQL has no LIKE escape DBDelve can write, so a value with %, _, [ or \ cannot be matched exactly.
+== keybindings.rs (4)
+   Palette > Input
+   Input && mode == editor
+   Editor > Input
+   GPUI hazards
+== mql.rs (9)
+   Expected `{}` here
+   Unexpected `{}`
+   A statement starts with `db` or `show`, not `{}`
+   The statement ends where {wanted} should follow
+   Nothing can be chained after `{name}`
+   The binary data is not valid {encoding}
+   BinData({subtype}, \
+   Timestamp({{ t: {t}, i: {i} }})
+   RegExp({}, {})
+== result_grid.rs (9)
+   Copy Row(s) As
+   Show All Columns ({hidden} hidden)
+   Go to column
+   Set Value
+   Open \u{201c}{short}\u{2026}\u{201d}
+   Open \u{201c}{name}\u{201d}
+   Hide Column \u{201c}{name}\u{201d}
+   Unpin Column \u{201c}{name}\u{201d}
+   Pin Column \u{201c}{name}\u{201d} to the Left
+== session.rs (1)
+   A query named {saved} already exists.
+== settings_panel.rs (4)
+   Palette > Input
+   Editor > Input
+   Input && mode == editor
+   Close Tab Everywhere Keyboard
+== sql.rs (3)
+   ORDER BY {}
+   ORDER BY {order} {}
+   ORDER BY (SELECT NULL)
+== sql_snapshots.rs (1)
+   EXPLAIN 
+== store.rs (26)
+   Could not read {}{what}, and it has been kept as {}: {error}
+   Could not save the profile list: {}'s connection string cannot be stored. {}
+   Could not encode the profile list: {error}
+   Needs the {id} plugin
+   Made by a newer DBDelve (dialect `{speaks}`)
+   The keychain password is not valid text.
+   Could not read the password from the keychain: {error}
+   Could not save the password to the keychain: {error}
+   Could not reach the keychain: {error}
+   Could not delete {}: {error}
+   A query named {taken} already exists.
+   Could not rename {} to {}: {error}
+   Query name {reason}.
+   Could not create {}: {error}
+   Could not encode the statement: {error}
+   Could not open {}: {error}
+   Could not write {}: {error}
+   Could not encode the grid: {error}
+   DBDELVE_VARIANT {reason}.
+   Library/Application Support
+   Profile id {reason}.
+   Grid key {reason}.
+   Could not read {}: {error}
+   Could not replace {}: {error}
+   An atomic no-overwrite query rename is unavailable on this platform.
+   Could not set permissions on {}: {error}
+== tls.rs (2)
+   Could not configure TLS: {error}
+   Could not read {path}: {error}
+== ui.rs (2)
+   SELECT 
+   DBDelve {version} {}
+== views.rs (4)
+   Go to line {}, column {}
+   Paste rows with ⌘V or import a file…
+   Paste rows with {chord}
+   Row {} of {}
+== conformance.rs (6)
+   Zoë 李 🐉 'quoted'
+   SELECT {} FROM {} WHERE {} < 900 ORDER BY {}
+   SELECT {} FROM {} WHERE {} = {key}
+   INSERT INTO {} ({}, {}) VALUES ({id}, {})
+   DELETE FROM {} WHERE {} = {id}
+   SELECT * FROM {}
+== duckdb.rs (14)
+   INTERRUPT Error: Interrupted!
+   No database file at {}
+   Cannot open {}: {error}
+   SELECT current_database(), current_schema()
+   DuckDB named no current database.
+   USE {target}
+   SELECT current_database() AS database_name
+   Catalog query returned no database_name.
+   The connection is unavailable after an earlier internal failure.
+   A value could not be rendered as text.
+   SELECT current_database(), current_schema(), current_setting('search_path')
+   AND lower(current_database()) = lower({})
+   The transaction the batch opened was rolled back; nothing it wrote remains.
+   The transaction the batch opened is still open: the rollback failed too. {failure}
+== mongo.rs (28)
+   Connection URL parameter {key}={value} is not true or false.
+   Connection URL parameter {key} is not one dbdelve can pass to MongoDB.
+   Connection URL is invalid: {}
+   Connection URL does not name a host and port.
+   Connection URL does not name a host.
+   Connection URL sets tls=false beside options for TLS.
+   Host {host} is not a host name or a list of them.
+   A port belongs in the host list for a seed list, and an SRV name takes none.
+   Options sets {key}, which the Encryption setting decides on MongoDB.
+   Could not start the connection: {error}
+   Stopped after the statement timeout of {seconds} seconds.
+   Statement 2 of {} failed after statement 1 had run: {}
+   Statement {} of {} failed after statements 1 to {ran} had run: {}
+   Could not ask the server to cancel: {}
+   No database is selected, so `db` names none.
+   PRIMARY KEY (_id)
+   TTL {}s
+   Connection refused: nothing is listening on {endpoint}
+   No answer from {endpoint} within {CONNECT_TIMEOUT_SECONDS} seconds.
+   The TLS handshake with {endpoint} failed: {io}
+   No server at {endpoint} answered within {CONNECT_TIMEOUT_SECONDS} seconds.
+   The MongoDB driver failed: {detail}
+   Cancelled before it was sent.
+   Stopped after the statement timeout of {timeout} seconds.
+   A write failed.
+   The writes applied, but their write concern failed: {}
+   BinData({subtype}, '{}')
+   Timestamp({{ t: {}, i: {} }})
+== mssql.rs (39)
+   SET IMPLICIT_TRANSACTIONS OFF; SET ROWCOUNT 0; 
+   SQL Server
+   Cancelled: the statement was stopped by closing its connection.
+   Begin transaction
+   Changed database from …
+   Changed database context
+   The connection closed while asking which database the login landed in.
+   Could not start the connection: {error}
+   Could not cancel: {error}
+   The connection is unavailable after an earlier internal failure.
+   Cancelled before it started: nothing was sent to the server.
+   Cancel arrived after that.
+   The statement finished, but {after}
+   SET ROWCOUNT {}
+   SET ROWCOUNT 0
+   SELECT @@ROWCOUNT
+   Reconnecting failed: {}
+   QUOTENAME(c.name, '\
+   SELECT OBJECT_DEFINITION({object}) AS definition
+   CREATE TABLE {name}
+   CREATE {kind}INDEX {} ON {name}{rest}
+   The SQL Server driver failed: {detail}
+   SET XACT_ABORT ON
+   No answer from {} within {CONNECT_TIMEOUT_SECONDS} seconds.
+   EXEC sp_executesql {}
+   SELECT * FROM 
+   CONVERT(nvarchar(max), {name}) AS {name}
+   CAST({name} AS nvarchar(4000)) AS {name}
+   SELECT {} FROM {rest}
+   OBJECT_ID(QUOTENAME({}) + N'.' + QUOTENAME({}))
+   Connection refused: nothing is listening on {}
+   SELECT DB_NAME()
+   USE [{}]
+   SELECT @@TRANCOUNT
+   The transaction was rolled back: nothing the batch wrote remains.
+   The transaction the batch opened is still open: the rollback failed too.
+   The transaction the batch began is still open.
+   The transaction did not commit: nothing the batch wrote remains.
+   Nothing the batch wrote remains, and the transaction open before it still is.
+== mysql.rs (14)
+   UNIQUE INDEX
+   SET SESSION max_statement_time = {seconds}
+   SET SESSION max_execution_time = {}
+   KILL QUERY {}
+   Could not ask the server to cancel: {error}
+   KILL QUERY {id}
+   The connection is unavailable after an earlier internal failure.
+   An earlier statement raised {earlier} warning{}, which the server no longer lists.
+   SHOW CREATE TABLE {}
+   Connection refused: nothing is listening on {}
+   Query execution was interrupted
+   SHOW WARNINGS
+   The transaction the batch opened was rolled back; nothing it wrote remains.
+   The transaction the batch opened is still open: the rollback failed too. {}
+== password_command.rs (9)
+   The password command
+   The password command could not be started: {error}
+   The password command did not finish within {} seconds.
+   The password command could not be waited for: {error}
+   The password command printed more than {} KiB, more than any password.
+   The password command printed something that is not text.
+   The password command printed nothing.
+   The password command failed ({status}).
+   The password command failed: {said}
+== plugin.rs (1)
+   The ODBC plugin stopped
+== postgres.rs (16)
+   Connection URL is invalid: {error}
+   Connection URL does not contain a host.
+   Connection URL contains a Unix socket host.
+   Connection URL contains more than one host.
+   Connection URL does not contain a username.
+   Connection URL password is not valid UTF-8.
+   A transaction is open on this connection, so the schema was not switched.
+   Could not start the connection: {error}
+   SELECT pg_catalog.pg_backend_pid(), pg_catalog.current_schema()
+   The connection is unavailable after an earlier internal failure.
+   Could not ask the server to cancel: {error}
+   MATERIALIZED VIEW
+   CREATE {view} {name}{options} AS\n{definition}
+   FOREIGN TABLE
+   CREATE {head} {name}
+   Connection refused: nothing is listening on {}
+== redis.rs (18)
+   Connection URL is invalid: {error}
+   Connection URL does not contain a host.
+   Connection URL fragment #{fragment} is not one dbdelve can pass to Redis.
+   Connection URL parameter {other} is not one dbdelve can pass to Redis.
+   Connection URL is rediss:// but sets sslmode=disable.
+   Database {database} is not a database number.
+   Could not ask the server to cancel: {}
+   Command {} of {} failed after {} had run: {}
+   The MULTI it opened was discarded.
+   The session was closed to drop the MULTI it opened.
+   The server answered a cursor with something other than the next page.
+   PRIMARY KEY (key)
+   A Redis keyspace has no definition to copy.
+   Could not read {path}: {error}
+   Connection refused: nothing is listening on {endpoint}
+   No answer from {endpoint} within {CONNECT_TIMEOUT_SECONDS} seconds.
+   A key named {} already exists, so it was not set.
+   A command in the transaction failed, and the rest of it ran: {error}
+== snowflake.rs (10)
+   Command not supported by SQL API: USE
+   The private key at {path} was not read: {error}.
+   The private key at {path}
+   ENCRYPTED PRIVATE KEY
+   Proc-Type: 4,ENCRYPTED
+   PRIVATE KEY
+   The token was not signed: {error}.
+   The result's column description was not understood: {error}.
+   SELECT CURRENT_VERSION()
+   SHOW DATABASES
+== spec.rs (14)
+   CAST({} AS nvarchar(max)){joiner}{}
+   BEGIN TRANSACTION
+   GENERATED ALWAYS AS 
+   GENERATED ALWAYS AS IDENTITY
+   GENERATED ALWAYS AS (
+   Snowflake runs each request on its own, so no transaction can span the chunks.
+   Microsoft SQL Server
+   SQL Server
+   AS 
+   MongoDB has no transaction on a standalone server, so each chunk is kept as it goes.
+   Redis has no transaction that rolls back, so each chunk is kept as it goes.
+   MATERIALIZED 
+   ALIAS 
+   ClickHouse has no transaction, so each chunk is kept as it lands.
+== sqlite.rs (12)
+   Connection URL does not name a database file.
+   No database file at {}
+   An in-memory database cannot be opened a second time.
+   The connection is unavailable after an earlier internal failure.
+   SELECT name AS schema_name FROM pragma_database_list ORDER BY seq
+   PRIMARY KEY
+   PRIMARY KEY ({})
+   FOREIGN KEY ({})
+   FOREIGN KEY ({}) REFERENCES {references}
+   Cannot open {}: {}
+   The transaction the batch opened was rolled back; nothing it wrote remains.
+   The transaction the batch opened is still open: the rollback failed too. {}
+== ssh.rs (23)
+   Run as needs Host to be the socket directory on the SSH host, such as /var/run/postgresql.
+   Could not reserve a local port for the SSH tunnel: {error}
+   Could not start ssh: {error}
+   SSH tunnel through {} failed: {message}
+   SSH tunnel through {} did not come up within {} seconds.
+   SSH tunnel through {} closed.
+   SSH tunnel through {} closed: {said}
+   SSH bridge through {} failed: {message}
+   SSH bridge through {} failed: ssh exited ({status}).
+   SSH bridge through {} failed: {}
+   SSH bridge through {} did not come up within {} seconds.
+   Could not open a stream for the SSH bridge: {error}
+   Unix socket {socket} must be an absolute path of letters, digits, '.', '_', '-' and '/'.
+   SSH host {} starts with '-', which ssh would read as an option.
+   Invalid DBDELVE_SSH_KNOWN_HOSTS: {error}
+   SSH tunnel through {host} failed: ssh exited ({status}).
+   SSH tunnel through {host} failed: {said}
+   No ssh executable was found.
+   Failed to add the host to the list of known hosts (
+   Warning: Permanently added
+   Authenticated to 
+   Transferred: 
+   Bytes per second: 
+== target.rs (4)
+   Query execution was interrupted
+   SQL execution canceled
+   A cancel through a plugin driver may abort the transaction it lands in.
+   The mutation keeps running in the background; KILL MUTATION stops it.
+== turso.rs (6)
+   No database file at {}
+   Cannot open {}: {reason}
+   The connection is unavailable after an earlier internal failure.
+   The driver asked for asynchronous IO on a blocking connection.
+   The transaction the batch opened was rolled back; nothing it wrote remains.
+   The transaction the batch opened is still open: the rollback failed too. {}
+== ansi.rs (48)
+   Absolute value of x.
+   Converts the expression to the given data type.
+   Smallest integer not less than x.
+   Number of characters in s.
+   The first argument that is not NULL.
+   The constant e raised to the power x.
+   One field, such as YEAR or MONTH, of a date or timestamp.
+   Largest integer not greater than x.
+   Natural logarithm of x.
+   Remainder of x divided by y.
+   NULL if a equals b, otherwise a.
+   Number of bytes in s.
+   Position of substring within s, or 0 if absent.
+   Square root of x.
+   Part of s starting at the given position.
+   Average of the non-NULL values.
+   Number of rows, or of non-NULL values of x.
+   True if the condition is true for every row.
+   Largest non-NULL value.
+   Smallest non-NULL value.
+   Population standard deviation.
+   Sample standard deviation.
+   Sum of the non-NULL values.
+   Population variance.
+   Sample variance.
+   Fraction of rows in the partition at or before the current row.
+   Rank of the current row within its partition, without gaps.
+   Value from the first row of the window frame.
+   Value from a row before the current row in the partition.
+   Value from the last row of the window frame.
+   Value from a row after the current row in the partition.
+   Value from the n-th row of the window frame.
+   Number of the bucket, from 1 to n, the current row falls in.
+   Relative rank of the current row, from 0 to 1.
+   Rank of the current row within its partition, with gaps.
+   Number of the current row within its partition, from 1.
+   The current date.
+   Name of the current role.
+   The current time of day.
+   The current date and time.
+   Name of the user the session runs as.
+   Boolean false.
+   The current time of day without a time zone.
+   The current date and time without a time zone.
+   The missing value.
+   Name of the user who opened the session.
+   Name of the operating system user of the connection.
+   Boolean true.
+== clickhouse.rs (156)
+   Absolute value of x.
+   An array of the arguments.
+   Average of the elements of an array.
+   The arrays joined into one.
+   Number of elements for which the lambda returns true.
+   The array without duplicate elements.
+   Element n of an array, counted from 1.
+   The elements of an array for which a lambda returns true.
+   The elements present in all the arrays.
+   Expands an array into one row per element.
+   The array produced by applying a lambda to each element.
+   Largest element of an array.
+   Smallest element of an array.
+   The array with its elements in reverse order.
+   The array sorted descending.
+   A slice of an array, offset counted from 1.
+   The array sorted ascending.
+   The strings of an array joined with a separator.
+   Sum of the elements of an array.
+   Arrays combined element-wise into an array of tuples.
+   Base64 string s decoded.
+   Bitwise AND of a and b.
+   Bitwise OR of a and b.
+   Bitwise XOR of a and b.
+   Smallest rounded value not less than x.
+   The first argument that is not NULL.
+   The arguments joined into one string.
+   The arguments joined with sep between them.
+   Cosine of x in radians.
+   Name of the current database.
+   Name of the current user.
+   Number of unit boundaries between two dates.
+   Host part of url.
+   The constant e raised to the power x.
+   First match of a regular expression in haystack.
+   All matches of a regular expression in haystack.
+   Value of the named query parameter in url.
+   Largest rounded value not greater than x.
+   Arguments substituted into the {} placeholders of pattern.
+   Byte count x as a readable size such as 1.00 KiB.
+   Date and time for a Unix timestamp.
+   A random version 4 UUID.
+   The larger of two values.
+   Name of the host running the query.
+   Like like, ignoring case.
+   Position of the first x in an array from 1, or 0 if absent.
+   Integer division of a by b.
+   A value of the given ClickHouse type parsed from JSON.
+   A boolean value from JSON.
+   A floating-point value from JSON.
+   An integer value from JSON.
+   The keys of a JSON object.
+   Key and value pairs of a JSON object.
+   A part of the JSON as an unparsed string.
+   A string value from JSON.
+   An unsigned integer value from JSON.
+   Number of elements in a JSON array or object.
+   Type of the JSON value at the given path.
+   The smaller of two values.
+   The first length characters of s.
+   Length of a string in bytes, or of an array.
+   Length of a string in Unicode code points.
+   Natural logarithm of x.
+   Base 10 logarithm of x.
+   Base 2 logarithm of x.
+   UTF-8 string s in lower case.
+   A map built from key and value pairs.
+   The keys of a map.
+   The values of a map.
+   MD5 hash of a string.
+   Remainder of a divided by b.
+   Name of the month of date.
+   The value for the first true condition, or else.
+   Current date and time, fixed for the query.
+   Current date and time with sub-second precision.
+   NULL if x equals y, otherwise x.
+   Date and time parsed from a string in most common formats.
+   Like parseDateTimeBestEffort, but NULL when the string cannot be parsed.
+   Path of url without the query string.
+   The value of pi.
+   Position of needle in haystack from 1, or 0 if absent.
+   Protocol of url.
+   A pseudo-random UInt32.
+   An array of numbers from start up to but excluding end.
+   Characters of a string, or elements of an array, in reverse order.
+   The last length characters of s.
+   SHA-1 hash of a string.
+   SHA-256 hash of a string.
+   SHA-512 hash of a string.
+   Sign of x: -1, 0 or 1.
+   A string field from JSON, using a fast simple parser.
+   Sine of x in radians.
+   A string of n spaces.
+   Square root of x.
+   Part of s starting at offset, counted from 1.
+   Tangent of x in radians.
+   Name of the server or session time zone.
+   The current date.
+   Day of the month of date.
+   Day of the week of date, Monday as 1 by default.
+   Day of the year of date, from 1.
+   Hour of datetime.
+   The last day of the month containing date.
+   Minute of datetime.
+   Month of date, from 1 to 12.
+   Quarter of date, from 1 to 4.
+   Second of datetime.
+   Name of the ClickHouse type of x.
+   Week number of date.
+   Year of date.
+   A tuple of the arguments.
+   Hexadecimal string s decoded into bytes.
+   UTF-8 string s in upper case.
+   Server uptime in seconds.
+   Version of the ClickHouse server.
+   Yesterday's date.
+   The first value encountered for x.
+   The last value encountered for x.
+   The arg at the row with the largest val.
+   The arg at the row with the smallest val.
+   Average of x.
+   Average of x over rows where cond is true.
+   Pearson correlation coefficient of x and y.
+   Number of rows, or of non-NULL values of expr.
+   Number of rows for which cond is true.
+   Population covariance of x and y.
+   Sample covariance of x and y.
+   The values collected into an array.
+   The values of x where cond is true, collected into an array.
+   The distinct values collected into an array.
+   Largest value of x.
+   Approximate median of x.
+   Exact median of x.
+   Smallest value of x.
+   Approximate quantile of the values at the given level.
+   Exact quantile of the values at the given level.
+   Approximate quantiles at several levels.
+   Approximate quantile computed with a t-digest.
+   Population standard deviation of x.
+   Sample standard deviation of x.
+   Sum of x.
+   Sum of x over rows where cond is true.
+   Tuple(Array, Array)
+   Sums values per key across rows.
+   Approximately the N most frequent values.
+   Approximate number of distinct values.
+   Approximate number of distinct values using a hybrid algorithm.
+   Exact number of distinct values.
+   Population variance of x.
+   Sample variance of x.
+   Rank of the current row without gaps for ties.
+   Rank of the current row with gaps for ties.
+   Number of the current row within its partition, from 1.
+   Boolean false.
+   The missing value.
+   Boolean true.
+== duckdb.rs (173)
+   Absolute value of x.
+   Arc cosine of x.
+   Interval between two timestamps, or from the current date when given one.
+   Number of elements in list.
+   Arc sine of x.
+   Arc tangent of x.
+   Arc tangent of y / x.
+   Number of bits in string.
+   Number of entries in map.
+   Cube root of x.
+   Smallest integer not less than x.
+   The character with the given Unicode code point.
+   The first argument that is not NULL.
+   The arguments joined into one string, ignoring NULL.
+   The arguments joined with separator, ignoring NULL.
+   Whether string contains search_string.
+   Cosine of x.
+   Name of the current database.
+   Name of the current schema.
+   Number of part boundaries crossed between start and end.
+   The part of timestamp that part names.
+   Number of complete parts between start and end.
+   Truncates timestamp to the precision part names.
+   Day of the month of date.
+   English name of the weekday of date.
+   Day of the week of date, Sunday being 0.
+   Day of the year of date.
+   Whether string ends with search_string.
+   Seconds since the Unix epoch of timestamp.
+   Milliseconds since the epoch of a timestamp, or the timestamp for a millisecond count.
+   Raises an error with the given message.
+   The constant e raised to the power x.
+   Formats the arguments using the fmt syntax, with {} placeholders.
+   Greatest common divisor of x and y.
+   A random version 4 UUID.
+   The values from start to stop inclusive.
+   The largest argument.
+   Hash value of value.
+   Hexadecimal representation of value.
+   Hour of timestamp.
+   A JSON array of the arguments.
+   Number of elements in the JSON array.
+   Whether json_haystack contains json_needle.
+   The JSON value at path.
+   The JSON value at path as text.
+   The keys of the JSON object.
+   A JSON object built from key and value pairs.
+   Type of the JSON value.
+   Whether json is valid JSON.
+   The scalar JSON value at path as text.
+   Last day of the month of date.
+   Least common multiple of x and y.
+   The smallest argument.
+   The first count characters of string.
+   Number of characters in string, or elements in list.
+   Edit distance between the two strings.
+   Applies the aggregate function name to the elements of list.
+   The two lists joined.
+   Whether list contains element.
+   The element of list at 1-based index.
+   The elements of list for which lambda is true.
+   Whether list1 contains every element of list2.
+   Whether the two lists share an element.
+   The elements of list from begin to end.
+   A list of the arguments.
+   Natural logarithm of x.
+   Base 10 logarithm of x.
+   Base 2 logarithm of x.
+   The date for the given year, month and day.
+   The time for the given hour, minute and seconds.
+   The timestamp for the given parts.
+   A map from the keys list and the values list.
+   The maps merged into one.
+   Whether map has the key.
+   A map from a list of key and value structs.
+   The keys of map.
+   The values of map.
+   MD5 hash of value as hexadecimal text.
+   Microsecond part of timestamp.
+   Millisecond part of timestamp.
+   Minute of timestamp.
+   Remainder of x divided by y.
+   Month of date.
+   English name of the month of date.
+   Start time of the current transaction.
+   NULL when a equals b, otherwise a.
+   Number of bytes in value.
+   The value of pi.
+   Formats the arguments using printf syntax.
+   Quarter of date.
+   A random number from 0 up to but excluding 1.
+   The values from start up to but excluding stop.
+   The part of string that regex matches.
+   Every part of string that regex matches.
+   Whether regex matches the whole of string.
+   Whether string contains a match for regex.
+   The last count characters of string.
+   Second of timestamp.
+   SHA-1 hash of value as hexadecimal text.
+   SHA-256 hash of value as hexadecimal text.
+   Sign of x as -1, 0 or 1.
+   Sine of x.
+   The index-th part of string split at separator.
+   Square root of x.
+   Whether string starts with search_string.
+   Number of bytes in string.
+   The field name of struct.
+   A struct built from the named values.
+   Substring of string from start.
+   An interval of the given number of days.
+   An interval of the given number of hours.
+   An interval of the given number of minutes.
+   An interval of the given number of months.
+   An interval of the given number of seconds.
+   The timestamp for seconds since the epoch.
+   An interval of the given number of years.
+   The current date.
+   Name of the data type of expression.
+   The bytes for a hexadecimal string.
+   Unicode code point of the first character of string.
+   Expands list into one row per element.
+   The DuckDB version.
+   ISO week number of date.
+   Year of date.
+   The first non-NULL value of arg.
+   Approximate number of distinct values of x.
+   Approximate quantile of x at position pos.
+   The values collected into a list.
+   Average of the non-NULL values of arg.
+   Bitwise AND of the non-NULL values of arg.
+   Bitwise OR of the non-NULL values of arg.
+   Bitwise XOR of the non-NULL values of arg.
+   Whether every non-NULL value of arg is true.
+   Whether any non-NULL value of arg is true.
+   Correlation coefficient of y and x.
+   Number of rows, or of non-NULL values of arg.
+   Number of rows where arg is true.
+   Population covariance of y and x.
+   Sample covariance of y and x.
+   Shannon entropy of the values of x.
+   The first value of arg.
+   A map from each distinct value of arg to its count.
+   The values collected into a JSON array.
+   The key and value pairs collected into a JSON object.
+   Excess kurtosis of x.
+   The last value of arg.
+   The largest value of arg.
+   The middle value of x.
+   The smallest value of arg.
+   The most frequent value of x.
+   Product of the non-NULL values of arg.
+   Interpolated quantile of x at position pos.
+   Quantile of x at position pos, picked from the values.
+   Slope of the linear regression of y on x.
+   Skewness of x.
+   Sample standard deviation of x.
+   Population standard deviation of x.
+   The non-NULL values concatenated, separated by sep.
+   Sum of the non-NULL values of arg.
+   Population variance of x.
+   Sample variance of x.
+   Cumulative distribution of the current row within its partition.
+   Rank of the current row without gaps.
+   Bucket number from 1 to num_buckets for the current row.
+   Relative rank of the current row, from 0 to 1.
+   Rank of the current row, with gaps for ties.
+   Number of the current row within its partition, from 1.
+   The current date, as of the start of the transaction.
+   The current time of day.
+   Boolean false.
+   The current timestamp without a time zone.
+   The missing value.
+   Boolean true.
+== mysql.rs (148)
+   Absolute value of x.
+   Arc cosine of x.
+   Numeric value of the leftmost character of str.
+   Arc sine of x.
+   Arc tangent of x.
+   Arc tangent of y / x using both signs to pick the quadrant.
+   Binary representation of n as a string.
+   Number of bits set in n.
+   Length of str in bits.
+   Smallest integer not less than x.
+   Length of str in characters.
+   Character set of str.
+   The first non-NULL argument, or NULL if there is none.
+   Collation of str.
+   Str compressed with zlib.
+   Its arguments joined, or NULL if any is NULL.
+   Its arguments joined by separator, skipping NULLs.
+   Connection id of the current session.
+   Cosine of x in radians.
+   Cotangent of x.
+   Cyclic redundancy check value of expr.
+   The current date.
+   The current time.
+   Name of the default database.
+   The date part of a date or datetime expression.
+   Days from expr2 to expr1.
+   Day of the month, 1 to 31.
+   Name of the weekday.
+   Weekday index, 1 for Sunday to 7 for Saturday.
+   Day of the year, 1 to 366.
+   The nth string of the list.
+   The constant e raised to the power x.
+   A string with on/off for each set/unset bit of bits.
+   The given part of a date or time.
+   Position of str in the list, or 0.
+   Position of str in a comma-separated list, or 0.
+   Largest integer not greater than x.
+   Rows the last SELECT would have returned without LIMIT.
+   A base-64 string decoded.
+   The date for a day number.
+   A Unix timestamp as a datetime, or formatted when format is given.
+   The largest argument.
+   Hexadecimal representation of a string or number.
+   Hour of a time or datetime.
+   Binary form of an IPv4 or IPv6 address string.
+   Address string for a binary IPv4 or IPv6 address.
+   Numeric value of a dotted-quad IPv4 address.
+   Dotted-quad IPv4 address for a number.
+   Position of the first occurrence of substr in str, or 0.
+   A JSON array of its arguments.
+   Maximum depth of a JSON document.
+   The data at the given paths of a JSON document.
+   The keys of a JSON object as an array.
+   Number of elements in a JSON document.
+   JSON documents merged following RFC 7396.
+   A JSON object of the given key-value pairs.
+   Path to the given string in a JSON document.
+   Type of a JSON value.
+   A JSON value with its quotes removed and escapes resolved.
+   The scalar at path in a JSON document.
+   Last day of the month of date.
+   The AUTO_INCREMENT value most recently generated in this session.
+   The smallest argument.
+   The leftmost len characters of str.
+   Length of str in bytes.
+   Natural logarithm of x.
+   Position of substr in str, optionally starting at pos; 0 if absent.
+   Natural logarithm of x, or logarithm to base b.
+   Base 10 logarithm of x.
+   Base 2 logarithm of x.
+   A comma-separated set of the strings whose bits are set.
+   A date from a year and day of year.
+   A time from hour, minute and second.
+   MD5 checksum of str as 32 hex digits.
+   Microseconds of a time or datetime.
+   Substring of str starting at pos.
+   Minute of a time or datetime.
+   Remainder of n divided by m.
+   Month of date, 1 to 12.
+   Name of the month.
+   Date and time the statement began.
+   NULL if expr1 equals expr2, otherwise expr1.
+   Octal representation of n as a string.
+   Code of the leftmost character of str.
+   Months between two periods in YYMM or YYYYMM form.
+   The value of pi.
+   Quarter of the year, 1 to 4.
+   A random number from 0 to 1.
+   Position of the regular expression match in expr, or 0.
+   The substring of expr matching the regular expression.
+   The rightmost len characters of str.
+   Rows changed by the previous statement.
+   Seconds converted to a time.
+   Second of a time or datetime.
+   SHA-1 checksum of str as 40 hex digits.
+   SHA-2 checksum of str; hash_length is 224, 256, 384, 512 or 0.
+   Sine of x in radians.
+   Pauses for the given number of seconds.
+   Soundex string of str.
+   A string of n spaces.
+   Square root of x.
+   Part of str before count occurrences of delim.
+   Date and time at which the function runs.
+   The current user name and host.
+   Tangent of x in radians.
+   The time part of a time or datetime expression.
+   A time converted to seconds.
+   Number of days since year 0.
+   Number of seconds since year 0.
+   A string compressed with COMPRESS, decompressed.
+   Bytes for a string of hexadecimal digits.
+   Seconds since 1970-01-01 UTC for date, or for now.
+   A new version 1 UUID.
+   A short numeric identifier unique to the server.
+   The server version.
+   Week number of date.
+   Weekday index, 0 for Monday to 6 for Sunday.
+   Calendar week of the year, 1 to 53.
+   Year of date.
+   Year and week number of date.
+   Average of expr.
+   Bitwise AND of all values of expr.
+   Bitwise OR of all values of expr.
+   Bitwise XOR of all values of expr.
+   Number of rows, or of non-NULL values of expr.
+   The group's non-NULL values concatenated into one string.
+   The group's values as one JSON array.
+   The group's key-value pairs as one JSON object.
+   Largest value of expr.
+   Smallest value of expr.
+   Population standard deviation of expr.
+   Sample standard deviation of expr.
+   Sum of expr.
+   Population variance of expr.
+   Sample variance of expr.
+   Fraction of partition rows ordered at or before the current row.
+   Rank of the current row within its partition, without gaps.
+   Number of the bucket, out of N, the current row falls in.
+   Percentage of partition rows ranked below the current row.
+   Rank of the current row within its partition, with gaps.
+   Number of the current row within its partition, from 1.
+   The account the server authenticated the session as.
+   Alias for 0.
+   The missing value.
+   Alias for 1.
+   The current UTC date.
+   The current UTC time.
+   The current UTC date and time.
+== postgres.rs (230)
+   Abbreviated display format of an inet value as text.
+   Absolute value of x.
+   Inverse cosine of x, in radians.
+   Interval between two timestamps, or from midnight today if only one is given.
+   The two arrays concatenated.
+   Text representation of the array's dimensions.
+   An array filled with value, of the given dimensions.
+   Length of the requested array dimension.
+   Lower bound of the requested array dimension.
+   Number of dimensions of the array.
+   Subscript of the first occurrence of element in array.
+   Subscripts of all occurrences of element in array.
+   The array as a JSON array.
+   The array elements joined into text with delimiter.
+   Upper bound of the requested array dimension.
+   Code of the first character of s.
+   Inverse sine of x, in radians.
+   Inverse tangent of x, in radians.
+   Inverse tangent of y/x, in radians.
+   Number of bits in s.
+   The broadcast address of the network.
+   Total number of elements in the array.
+   Cube root of x.
+   Smallest integer not less than x.
+   Number of characters in s.
+   The character with the given code.
+   The actual current time, changing during statement execution.
+   The first argument that is not NULL.
+   Comment on a table column.
+   The text of all arguments joined, ignoring NULLs.
+   The arguments joined with separator, ignoring NULLs.
+   Cosine of x, in radians.
+   Cosine of x, in degrees.
+   Hyperbolic cosine of x.
+   Cotangent of x, in radians.
+   Name of the current database.
+   Text of the currently executing query.
+   Names of the schemas in the search path.
+   Current value of a configuration setting.
+   The value most recently obtained from a sequence in this session.
+   The subfield of source named by field.
+   A range of dates.
+   Binary data decoded from a text representation.
+   Integer quotient of y/x, truncated toward zero.
+   Binary data encoded to text, for example as hex or base64.
+   The constant e raised to the power of x.
+   Factorial of n.
+   Address family of an inet value: 4 or 6.
+   Largest integer not greater than x.
+   SQL name of a data type.
+   Greatest common divisor of a and b.
+   A random version 4 UUID.
+   A set of values from start to stop, advancing by step.
+   A series of valid subscripts of the array's dimension.
+   The n-th byte of bytes, counting from zero.
+   The largest of the non-NULL arguments.
+   Whether the user has the given privilege on the column.
+   Whether the user has the given privilege on the database.
+   Whether the user has the given privilege on the schema.
+   Whether the user has the given privilege on the table.
+   The IP address of an inet value as text.
+   IP address of the current client.
+   IP address on which the server accepted the connection.
+   A range of integers.
+   Whether the range is empty.
+   Whether the value is finite, not infinity.
+   Expands a JSON array to a set of values.
+   Expands a JSON array to a set of text values.
+   Number of elements in the outermost JSON array.
+   A JSON array built from the arguments.
+   A JSON object built from alternating keys and values.
+   Expands the outermost JSON object into key and value rows.
+   Expands the outermost JSON object into key and text value rows.
+   The JSON value at the given path.
+   The JSON value at the given path, as text.
+   A JSON object built from a text array.
+   The keys of the outermost JSON object.
+   Expands a JSON object into a row of the base type.
+   The JSON value with all object fields that have null values removed.
+   Type of the outermost JSON value, such as object or array.
+   Whether the JSON path returns any item for target.
+   All items the JSON path returns for target.
+   All items the JSON path returns, as a JSON array.
+   The first item the JSON path returns for target.
+   Expands a JSON array of objects into rows of the base type.
+   The JSON value as indented text.
+   Like jsonb_set, with control over a NULL new_value.
+   Expands a JSON object into a row with a defined column list.
+   Expands a JSON array of objects into rows with a defined column list.
+   Interval with 30-day periods turned into months.
+   Interval with 24-hour periods turned into days.
+   Interval adjusted with justify_days and justify_hours.
+   The value most recently returned by nextval in this session.
+   Least common multiple of a and b.
+   The smallest of the non-NULL arguments.
+   The first n characters of s.
+   Natural logarithm of x.
+   Base 10 logarithm of x, or base b logarithm.
+   Base 10 logarithm of x.
+   Whether the range's lower bound is inclusive.
+   A date built from year, month and day.
+   An interval built from the named parts.
+   A time built from hour, minute and seconds.
+   A timestamp built from its parts.
+   A timestamp with time zone built from its parts.
+   Length of the netmask of an inet value.
+   MD5 hash of s as hexadecimal text.
+   Smallest scale that represents x exactly.
+   Remainder of y/x.
+   The netmask of an inet value.
+   The network part of an inet value.
+   Advances a sequence and returns its new value.
+   Start time of the current transaction.
+   NULL if the two values are equal, otherwise value1.
+   A range of numerics.
+   Comment on a database object.
+   Number of bytes in s.
+   A qualified identifier split into its parts.
+   Process ID of the server process for this session.
+   Name of the current client encoding.
+   Number of bytes used to store a value.
+   ID of the current transaction.
+   Disk space used by the database, in bytes.
+   The definition of a constraint.
+   The definition of an index.
+   Name of the sequence owned by a serial column.
+   Name of the role with the given OID.
+   The defining query of a view.
+   Whether the user has privileges for the role.
+   Disk space used by the indexes of a table, in bytes.
+   Whether the server is in recovery, as a standby.
+   Time the server started.
+   Disk space used by one fork of a relation, in bytes.
+   A byte count formatted in human-readable units.
+   Pauses the session for the given number of seconds.
+   Whether the table is visible in the search path.
+   Disk space used by a table excluding indexes, in bytes.
+   Total disk space used by a table including indexes, in bytes.
+   Data type of the value.
+   The constant pi.
+   Plain text converted to a text search query.
+   Position of the first occurrence of substring in s, from 1.
+   A random value from 0.0 up to but not including 1.0.
+   The smallest range that includes both ranges.
+   Captured substrings of the first match of the pattern.
+   Captured substrings of the matches of the pattern.
+   The last n characters of s.
+   The row as a JSON object.
+   Number of decimal digits in the fractional part of x.
+   Sets a configuration parameter and returns the new value.
+   Sets a sequence's current value.
+   SHA-224 hash of the binary data.
+   SHA-256 hash of the binary data.
+   SHA-384 hash of the binary data.
+   SHA-512 hash of the binary data.
+   Sign of x: -1, 0 or 1.
+   Sine of x, in radians.
+   Sine of x, in degrees.
+   Hyperbolic sine of x.
+   The n-th field of s split at delimiter.
+   Square root of x.
+   Whether s starts with prefix.
+   Start time of the current statement.
+   The substring of s starting at start.
+   Tangent of x, in radians.
+   Tangent of x, in degrees.
+   Hyperbolic tangent of x.
+   Current date and time as text, like clock_timestamp.
+   The value as JSON.
+   The value as JSONB.
+   The OID of the named relation, or NULL if it does not exist.
+   The OID of the named function, or NULL if it does not exist.
+   The OID of the named type, or NULL if it does not exist.
+   Text converted to a text search query.
+   A document converted to a text search vector.
+   How well a document matches a text search query.
+   A range of timestamps.
+   A range of timestamps with time zone.
+   Expands an array to a set of rows.
+   Whether the range's upper bound is inclusive.
+   PostgreSQL version information.
+   Web-search style text converted to a text search query.
+   Bucket number of operand in a histogram of count equal-width buckets.
+   The input values collected into an array.
+   Average of the non-NULL values.
+   Bitwise AND of the non-NULL values.
+   Bitwise OR of the non-NULL values.
+   Bitwise XOR of the non-NULL values.
+   Whether all non-NULL values are true.
+   Whether at least one non-NULL value is true.
+   Correlation coefficient.
+   Number of rows, or of non-NULL values.
+   Population covariance.
+   Sample covariance.
+   The values collected into a JSON array.
+   The key and value pairs collected into a JSON object.
+   Maximum of the non-NULL values.
+   Minimum of the non-NULL values.
+   Most frequent value; written mode() WITHIN GROUP (ORDER BY sort_expression).
+   Continuous percentile; written WITHIN GROUP (ORDER BY sort_expression).
+   Discrete percentile; written WITHIN GROUP (ORDER BY sort_expression).
+   Average of the independent variable.
+   Average of the dependent variable.
+   Number of rows where both inputs are non-NULL.
+   Y-intercept of the least-squares linear fit.
+   Square of the correlation coefficient.
+   Slope of the least-squares linear fit.
+   Sample standard deviation.
+   Population standard deviation.
+   The non-NULL values concatenated, separated by delimiter.
+   Sum of the non-NULL values.
+   Population variance.
+   Sample variance.
+   The XML values concatenated.
+   Fraction of rows at or before the current row's peers.
+   Rank of the current row without gaps.
+   Bucket number, from 1, dividing the partition as equally as possible.
+   Relative rank of the current row, from 0 to 1.
+   Rank of the current row with gaps.
+   Number of the current row within its partition, from 1.
+   The current date.
+   Name of the role the session is acting as.
+   Name of the first schema in the search path.
+   The current time of day.
+   Boolean false.
+   The current time of day, without time zone.
+   Start time of the current transaction, without time zone.
+   The missing value.
+   Name of the session user.
+   Boolean true.
+== snowflake.rs (231)
+   Absolute value of expr.
+   Arc cosine of expr, in radians.
+   The date num_months months after the given date.
+   The array with new_element added at the end.
+   The two arrays concatenated.
+   The array with NULL values removed.
+   An array built from the arguments.
+   An array built from the arguments, leaving out NULLs.
+   Whether the array contains value.
+   The array with duplicate elements removed.
+   The elements of the first array not found in the second.
+   An array of arrays flattened one level.
+   An array of integers from start up to, not including, stop.
+   The array with new_element inserted at position pos.
+   The elements found in both arrays.
+   Largest non-NULL element of the array.
+   Smallest non-NULL element of the array.
+   Zero-based index of the first occurrence of value in the array.
+   The array with new_element added at the start.
+   The array with all elements equal to value_to_remove removed.
+   The array with its elements in reverse order.
+   Number of elements in the array.
+   The elements of the array from index from up to, not including, to.
+   The array sorted.
+   The array elements joined into a string with separator.
+   Whether the two arrays share at least one element.
+   ASCII code of the first character of string.
+   Arc sine of expr, in radians.
+   Arc tangent of expr, in radians.
+   Arc tangent of y / x, in radians, using both signs to pick the quadrant.
+   A base64-encoded string decoded to text.
+   The input encoded as base64.
+   Bitwise AND of the two expressions.
+   Bitwise NOT of expr.
+   Bitwise OR of the two expressions.
+   Bitwise XOR of the two expressions.
+   Cube root of expr.
+   Smallest value at or above expr, rounded to scale decimals.
+   Position of substring in string, from 1, or 0 if not found.
+   The character for the Unicode code point.
+   The first non-NULL argument.
+   The arguments joined into one string.
+   The arguments joined into one string with separator between them.
+   Whether string contains substring.
+   The timestamp converted to the target time zone.
+   Cosine of expr, in radians.
+   Cotangent of expr, in radians.
+   Account locator of the current session.
+   JSON array of the roles the current user can use.
+   Version of the client driver in use.
+   Name of the database in use for the session.
+   IP address of the client that opened the session.
+   Region of the account, such as AWS_US_WEST_2.
+   Name of the primary role of the session.
+   Name of the schema in use for the session.
+   JSON array of the schemas in the session's search path.
+   Id of the current session.
+   Text of the SQL statement being run.
+   Id of the open transaction, or NULL if none.
+   Current Snowflake version.
+   Name of the warehouse the session is using.
+   A date built from year, month and day.
+   The named part of a date or timestamp.
+   The date or timestamp truncated to the named part.
+   Number of date_or_time_part boundaries crossed from start_expr to end_expr.
+   Day of the month, from 1.
+   Three-letter abbreviation of the day of the week.
+   Day of the week as a number.
+   ISO day of the week, from 1 for Monday to 7.
+   Day of the year, from 1.
+   The result paired with the first search value equal to expr.
+   Radians converted to degrees.
+   Levenshtein distance between the two strings.
+   Whether string ends with suffix.
+   Equality test that treats two NULLs as equal.
+   The constant e raised to the power of expr.
+   Factorial of expr.
+   Table function that expands an array or object into one row per element.
+   Largest value at or below expr, rounded to scale decimals.
+   Element of an array or object by index or key.
+   Value for key in object, matching the key case-insensitively.
+   Value at the given path in a semi-structured value.
+   Current timestamp in the session time zone.
+   Largest of the arguments.
+   Signed 64-bit hash of the arguments.
+   A hex-encoded string decoded to text.
+   The input encoded as hexadecimal.
+   Hour of the time or timestamp, 0 to 23.
+   Case-insensitive LIKE match of string against pattern.
+   Whether the VARIANT holds an array.
+   Whether the VARIANT holds a boolean.
+   Whether the VARIANT holds a fixed-point number.
+   Whether the VARIANT holds a floating-point number.
+   Whether the VARIANT holds an integer.
+   Whether the VARIANT holds a JSON null.
+   Whether the VARIANT holds an object.
+   Whether the VARIANT holds a string.
+   Value at path in a JSON string, as text.
+   Last day of the month, quarter or year containing the date.
+   Id of a recent query in the session, the latest by default.
+   Smallest of the arguments.
+   The leftmost length characters of string.
+   Number of characters in string.
+   Case-sensitive LIKE match of string against pattern.
+   Natural logarithm of expr.
+   Logarithm of expr to the given base.
+   MD5 hash of string as 32 hex characters.
+   Minute of the time or timestamp, 0 to 59.
+   Remainder of dividend divided by divisor.
+   Month of the year, 1 to 12.
+   Three-letter abbreviation of the month.
+   Number of months between the two dates.
+   The first date after date_expr that falls on the given weekday.
+   NULL if the two expressions are equal, otherwise expr1.
+   NULL if expr is 0, otherwise expr.
+   An object built from key-value pairs, skipping NULL values.
+   An object built from key-value pairs, keeping NULL values.
+   The object with the given keys removed.
+   The object with a key-value pair added.
+   Array of the keys in the object.
+   A new object holding only the given keys.
+   An object with the parts of a URL.
+   The value of pi.
+   Quarter of the year, 1 to 4.
+   Degrees converted to radians.
+   A pseudo-random 64-bit integer.
+   A random string of the given length.
+   Number of times pattern matches in string.
+   Position of a regular expression match in string, or 0.
+   Whether string matches the regular expression pattern in full.
+   The part of string that matches pattern.
+   The rightmost length characters of string.
+   Second of the time or timestamp, 0 to 59.
+   SHA-1 hash of string as 40 hex characters.
+   SHA-2 hash of string, 256 bits by default.
+   Sign of expr: -1, 0 or 1.
+   Sine of expr, in radians.
+   Soundex phonetic code of string.
+   A string of n spaces.
+   The part_number-th piece of string split at delimiter, from 1.
+   Table function returning one row per piece of string split at delimiter.
+   Square root of expr.
+   Whether string starts with prefix.
+   A JSON null converted to SQL NULL.
+   A token from string split on any of the delimiter characters.
+   Part of string from position start, for length characters.
+   Current UTC timestamp.
+   Tangent of expr, in radians.
+   A time built from its parts.
+   The start or end of the fixed-size time slice containing the value.
+   A timestamp built from its parts.
+   A TIMESTAMP_LTZ built from its parts.
+   A TIMESTAMP_NTZ built from its parts.
+   A TIMESTAMP_TZ built from its parts.
+   The input converted to a boolean.
+   A VARIANT converted to a JSON string.
+   A base64 string decoded to text, or NULL on error.
+   A hex string decoded to text, or NULL on error.
+   The input converted to a boolean, or NULL on error.
+   Expr converted to a date, or NULL on error.
+   Expr converted to a fixed-point number, or NULL on error.
+   Expr converted to a double, or NULL on error.
+   Expr converted to a time, or NULL on error.
+   Expr converted to a timestamp, or NULL on error.
+   Expr converted to a TIMESTAMP_LTZ, or NULL on error.
+   Expr converted to a TIMESTAMP_NTZ, or NULL on error.
+   Expr converted to a TIMESTAMP_TZ, or NULL on error.
+   Type name of the value held in a VARIANT.
+   Unicode code point of the first character of string.
+   A UUID string, random or derived from namespace and name.
+   Week of the year.
+   ISO week of the year.
+   Number of the equal-width bucket that expr falls into.
+   The child element with the given tag name from an XML value.
+   Year of the date or timestamp.
+   An arbitrary value of expr from the group.
+   Approximate number of distinct values.
+   Approximate value at the given percentile.
+   Approximate most frequent values and their counts.
+   The values collected into an array.
+   Union of the arrays in the group, without duplicates.
+   The distinct values collected into an array.
+   Average of the values.
+   Bitwise AND of the values.
+   Bitwise OR of the values.
+   Bitwise XOR of the values.
+   Whether all values are true.
+   Whether any value is true.
+   Whether exactly one value is true.
+   Correlation coefficient of the pairs.
+   Number of rows, or of non-NULL values.
+   Number of rows where condition is true.
+   Population covariance of the pairs.
+   Sample covariance of the pairs.
+   Approximate number of distinct values using HyperLogLog.
+   Excess kurtosis of the values.
+   The non-NULL values concatenated, separated by delimiter.
+   Largest value.
+   The value from the row where key is largest.
+   Median of the values.
+   Smallest value.
+   The value from the row where key is smallest.
+   Most frequent value.
+   An object built from key-value pairs across the group.
+   Interpolated percentile; used with WITHIN GROUP (ORDER BY expr).
+   Percentile that is an actual value; used with WITHIN GROUP (ORDER BY expr).
+   Slope of the least-squares regression line.
+   Skewness of the values.
+   Sample standard deviation.
+   Population standard deviation.
+   Sum of the values.
+   Population variance.
+   Sample variance.
+   Counter that increases each time expr changes from the previous row.
+   Counter that increases each time condition is true.
+   Cumulative distribution of the row within its partition.
+   Rank of the row within its partition, without gaps.
+   Number of the bucket the row falls into.
+   Relative rank of the row within its partition, from 0 to 1.
+   Rank of the row within its partition, with gaps after ties.
+   Ratio of expr to the sum of expr over the partition.
+   Number of the current row within its partition, from 1.
+   The current date.
+   The current time.
+   The current date and time.
+   Name of the user logged in to the session.
+   Boolean false.
+   The current time in the session time zone.
+   The current date and time in the session time zone.
+   The missing value.
+   Boolean true.
+== sqlite.rs (58)
+   The absolute value of x.
+   Rows changed by the most recent INSERT, UPDATE or DELETE.
+   A string made of the characters with the given Unicode code points.
+   The first argument that is not NULL.
+   A date as YYYY-MM-DD.
+   A date and time as YYYY-MM-DD HH:MM:SS.
+   A string built from a printf-style template.
+   The hexadecimal rendering of a blob.
+   The 1-based position of the first occurrence of y in x, or 0.
+   The JSON text minified, or an error if it is not valid JSON.
+   A JSON array holding the arguments.
+   The number of elements in the JSON array.
+   One row for each element of a JSON array or object.
+   The value at the path in the JSON document.
+   The JSON with values added at paths that do not exist yet.
+   A JSON object built from label and value pairs.
+   The target JSON with an RFC 7396 merge patch applied.
+   The value converted to a JSON literal.
+   The JSON with the elements at the paths removed.
+   The JSON with values replaced at paths that already exist.
+   The JSON with values set at the paths, replacing or adding.
+   One row for every nested element of a JSON value.
+   The JSON type of the value at the path.
+   The Julian day number of the date and time.
+   The rowid of the most recent successful INSERT.
+   Characters in a string, or bytes in a blob.
+   NULL if x equals y, otherwise x.
+   A pseudo-random 64-bit signed integer.
+   A blob of n pseudo-random bytes.
+   The version of SQLite running the query.
+   The date and time formatted by the format string.
+   A time as HH:MM:SS.
+   Rows changed by all INSERT, UPDATE and DELETE statements on the connection.
+   The datatype of x: null, integer, real, text or blob.
+   The Unicode code point of the first character of x.
+   Seconds since 1970-01-01 00:00:00 UTC.
+   A blob of n bytes, all 0x00.
+   The average of the non-NULL values of x.
+   Number of rows, or of non-NULL values of x.
+   The non-NULL values concatenated, separated by y or a comma.
+   The values aggregated into a JSON array.
+   The label and value pairs aggregated into a JSON object.
+   The largest value in the group; with several arguments, the largest of them.
+   The smallest value in the group; with several arguments, the smallest of them.
+   The sum of the non-NULL values of x, NULL when there are none.
+   Sum of the non-NULL values as a float, 0.0 when there are none.
+   The share of partition rows at or before the current row's peer group.
+   Rank of the current row within its partition, without gaps.
+   The number of the group, out of n, that the current row falls in.
+   Relative rank of the current row, from 0 to 1.
+   Rank of the current row within its partition, with gaps.
+   Number of the current row within its partition, from 1.
+   The current UTC date as YYYY-MM-DD.
+   The current UTC time as HH:MM:SS.
+   The current UTC date and time as YYYY-MM-DD HH:MM:SS.
+   Alias for 0.
+   The missing value.
+   Alias for 1.
+== sqlserver.rs (172)
+   Absolute value.
+   Arccosine in radians.
+   Application name of the current session.
+   ASCII code of the leftmost character.
+   Arcsine in radians.
+   Arctangent in radians.
+   Angle in radians between the positive x-axis and the point (x, y).
+   Binary checksum computed over a row or list of expressions.
+   Converts a value to the given data type.
+   Smallest integer greater than or equal to the value.
+   Character with the given ASCII code.
+   Position of expressionToFind within expressionToSearch, or 0.
+   Hash value computed over the arguments.
+   The value at the 1-based index in the list.
+   First argument that is not NULL.
+   Information about a column or procedure parameter.
+   Name of a column from its table id and column id.
+   Compresses the value with GZIP.
+   Concatenates the values, treating NULL as an empty string.
+   Concatenates the values with a separator between them, skipping NULLs.
+   Property of the connection of the current request.
+   The context information value set for the current session.
+   Converts a value to the given type, with an optional format style.
+   Cosine of an angle in radians.
+   Cotangent of an angle in radians.
+   Id of the current request within the session.
+   Transaction id of the current transaction.
+   Current setting of a database option or property.
+   Number of bytes used to represent the expression.
+   Count of datepart boundaries crossed between startdate and enddate.
+   Like DATEDIFF, but returns a bigint.
+   A date built from year, month and day.
+   The datepart of a date as a character string.
+   The datepart of a date as an integer.
+   A datetime2 built from its parts.
+   A datetime built from its parts.
+   A datetimeoffset built from its parts.
+   Day of the month of a date.
+   Id of a database, or of the current one.
+   Name of a database, or of the current one.
+   Decompresses a value compressed with COMPRESS.
+   Converts radians to degrees.
+   How closely two strings sound alike, from 0 to 4.
+   Last day of the month containing start_date.
+   Line number where the error occurred in the CATCH block.
+   Message text of the error that caused the CATCH block to run.
+   Number of the error that caused the CATCH block to run.
+   Name of the stored procedure or trigger where the error occurred.
+   Severity of the error that caused the CATCH block to run.
+   State number of the error that caused the CATCH block to run.
+   The constant e raised to the given power.
+   Property value of a database file name.
+   Largest integer less than or equal to the value.
+   Formats a value using a .NET format string and optional culture.
+   Builds a message from a sys.messages entry or a format string.
+   Default nullability for the database for this session.
+   The server's current date and time.
+   The server's current UTC date and time.
+   Hash of the input using the given algorithm such as SHA2_256.
+   Whether the current user has the permission on the securable.
+   Workstation identification number of the client.
+   Workstation name of the client.
+   Last identity value generated for a table in any session or scope.
+   Increment value of the identity column.
+   Seed value of the identity column.
+   Property value of an index or statistics.
+   Whether the current user is a member of the Windows group or database role.
+   Whether a login is a member of a server role.
+   Updates a value at a path in a JSON string and returns the result.
+   Extracts a JSON object or array from a JSON string.
+   Extracts a scalar value from a JSON string.
+   Leftmost characters of a string.
+   Characters in a string, not counting trailing spaces.
+   Natural logarithm, or logarithm in the given base.
+   Base-10 logarithm.
+   String converted to lowercase.
+   String with leading spaces removed.
+   Month number of a date.
+   Unicode character with the given code point.
+   A new random GUID.
+   A GUID greater than the previous one on this machine; only valid as a column default.
+   NULL if both expressions are equal, otherwise the first.
+   Property value of a schema-scoped object.
+   Source text of the definition of an object.
+   Database object id of a schema-scoped object.
+   Name of a schema-scoped object from its id.
+   Schema name of an object from its id.
+   Table function that parses JSON text into rows and columns.
+   Login that connected to the instance, ignoring impersonation.
+   Parses a string into a date, time or number type, using .NET parsing.
+   One part of a four-part object name, counted from the right.
+   Position of the first match of a pattern in an expression, or 0.
+   The constant pi.
+   The value raised to the power y.
+   String wrapped in delimiters to make it a valid identifier.
+   Converts degrees to radians.
+   Pseudo-random float between 0 and 1.
+   Replaces every occurrence of a substring with another.
+   A string repeated the given number of times.
+   String with its characters in reverse order.
+   Rightmost characters of a string.
+   Rounds (or with function other than 0, truncates) to the given precision.
+   Number of rows affected by the last statement.
+   String with trailing spaces removed.
+   Id of a schema, or of the default schema.
+   Name of a schema, or of the default schema.
+   Last identity value inserted in the current scope.
+   Property value of the server instance.
+   Current setting of a session SET option.
+   Value of a key in the session context.
+   Sign of a number: -1, 0 or 1.
+   Sine of an angle in radians.
+   A smalldatetime built from its parts.
+   Four-character SOUNDEX code of a string.
+   A string of repeated spaces.
+   Base type and other information about a sql_variant value.
+   Square root.
+   Square of the value.
+   Character data converted from a number.
+   Escapes special characters in text, for example for JSON.
+   Table function that splits a string into rows of substrings.
+   Deletes length characters at start and inserts another string there.
+   Part of a string starting at start for length characters.
+   Login identification name of a user.
+   Security identification number of a login.
+   Login name of a security identification number, or of the current login.
+   Changes the time zone offset, keeping the same UTC time.
+   The server's current date and time with 100 nanosecond precision.
+   The server's current date and time including its time zone offset.
+   Tangent of an angle in radians.
+   A time built from its parts.
+   Adds a time zone offset to a datetime2 value.
+   Replaces each character in characters with the matching one in translations.
+   Number of triggers executed for the current statement.
+   Removes spaces, or the given characters, from both ends of a string.
+   Like CAST, but returns NULL if the conversion fails.
+   Like CONVERT, but returns NULL if the conversion fails.
+   Like PARSE, but returns NULL if the parse fails.
+   Information about a data type.
+   Id of a data type from its name.
+   Name of a data type from its id.
+   Unicode code point of the first character.
+   String converted to uppercase.
+   Database user name from an id, or the current user.
+   State of the current transaction: 1 committable, -1 uncommittable, 0 none.
+   Year of a date.
+   Average of the non-NULL values.
+   Checksum of the values in a group.
+   Number of rows, or of non-NULL values of expression.
+   Like COUNT, but returns a bigint.
+   Bitmask showing which columns are aggregated in a grouping row.
+   Maximum value.
+   Minimum value.
+   Sample standard deviation.
+   Population standard deviation.
+   The non-NULL values concatenated, separated by separator.
+   Sum of the non-NULL values.
+   Sample variance.
+   Population variance.
+   Cumulative distribution of the current row within its partition.
+   Rank of the current row within its partition, without gaps.
+   First value in the ordered window frame.
+   Last value in the ordered window frame.
+   Number of the group the current row falls in when the partition is split into integer_expression groups.
+   Relative rank of the current row within its partition.
+   Interpolated percentile; used with WITHIN GROUP (ORDER BY ...) OVER (...).
+   Discrete percentile value; used with WITHIN GROUP (ORDER BY ...) OVER (...).
+   Rank of the current row within its partition, with gaps after ties.
+   Number of the current row within its partition, from 1.
+   Name of the current database user.
+   The missing value.
+   Login name of the session.
+== edit.rs (10)
+   ClickHouse edits rows of MergeTree tables only.
+   No row has these values any more; it was changed or deleted since it was read.
+   DBDelve could not count the rows this edit would change, so it ran nothing.
+   This table's settings changed since its rows were read, so the edit was not run.
+   FINAL merges rows as they are read, so these rows cannot be edited.
+   These rows hold a column twice, so they cannot be edited.
+   This ClickHouse user is read-only, so it cannot change rows. The server said: {}
+   Lightweight updates are not supported
+   Cancelled before it was sent.
+   The first of the {total} edits {verb}{after}: {reason}
+== http.rs (5)
+   Could not configure TLS: {error}
+   The request was ended from another thread.
+   The server answered HTTP {status}{code} with no explanation.
+   The server answered HTTP {status}{code}: {shown}
+   Code: 
+== mock.rs (13)
+   Code: {code}. DB::Exception: {message} ({name}) (version {VERSION} (official build))
+   Session {session} is locked by a concurrent client.
+   Session {session} not found.
+   Invalid session timeout: '{}', maximum: '{}'.
+   Cannot modify '{name}' setting in readonly mode.
+   SELECT 1
+   KILL QUERY
+   HTTP/1.1 {} Mock\r\nConnection: close\r\n
+   X-ClickHouse-Exception-Tag: {tag}\r\n
+   X-ClickHouse-Query-Id: {id}\r\n
+   Transfer-Encoding: chunked\r\n
+   Content-Length: {}\r\n
+   Query was cancelled.
+== tsv.rs (3)
+   The server closed the response before it ended
+   The server sent a column header that is not text.
+   The server sent {} column names and {} column types.
+== db2.rs (13)
+   SELECT {} FROM {} WHERE {} < 900 ORDER BY {}
+   SELECT {} FROM {} WHERE {} = {key}
+   SELECT 7 FROM SYSIBM.SYSDUMMY1
+   SELECT '{fn UCASE(''a'')}' AS ESCAPED FROM SYSIBM.SYSDUMMY1
+   SELECT {fn UCASE('a')} FROM SYSIBM.SYSDUMMY1
+   DROP TABLE IF EXISTS DBDELVE_HOST_LEAF
+   DROP TABLE IF EXISTS DBDELVE_HOST_CHILD
+   DROP TABLE IF EXISTS DBDELVE_HOST_PARENT
+   CREATE INDEX DBDELVE_HOST_CHILD_NOTE ON DBDELVE_HOST_CHILD (NOTE)
+   SELECT id, label FROM {}.conformance
+   DELETE FROM {scratch} WHERE {} = 970
+   INSERT INTO {scratch} ({}, {}) VALUES (970, 'counted')
+   SELECT 1 FROM SYSIBM.SYSDUMMY1 WHERE '{value}' LIKE '%\\%%'
+== edit.rs (2)
+   These rows hold a column twice, so they cannot be edited.
+   DBDelve found no table {schema}.{table}, so these rows cannot be edited.
+== psqlodbc.rs (31)
+   SELECT generate_series(1, 1000000) AS n
+   SELECT pg_sleep(30)
+   SELECT label FROM public.dbdelve_odbc_generic WHERE id = {key}
+   DROP TABLE IF EXISTS public.dbdelve_odbc_generic
+   CREATE TABLE public.dbdelve_odbc_generic (id integer PRIMARY KEY, label varchar(40) NOT NULL)
+   INSERT INTO public.dbdelve_odbc_generic VALUES (1, 'one'), (2, 'two')
+   SELECT ID, Label FROM Public.Dbdelve_Odbc_Generic
+   SELECT * FROM dbdelve_odbc_generic
+   Name the table with its schema
+   SELECT label FROM public.dbdelve_odbc_generic WHERE id = 1
+   DROP TABLE public.dbdelve_odbc_generic
+   DROP TABLE IF EXISTS public.dbdelve_odbc_niladic
+   CREATE TABLE public.dbdelve_odbc_niladic (\
+   INSERT INTO public.dbdelve_odbc_niladic VALUES ('victim', 'v'), ('public', 'p')
+   The driver does not say current_schema
+   SELECT \
+   DROP TABLE public.dbdelve_odbc_niladic
+   DROP TABLE IF EXISTS dbdelve_odbc_hold
+   CREATE TABLE dbdelve_odbc_hold (id int)
+   INSERT INTO dbdelve_odbc_hold VALUES (1)
+   DROP TABLE dbdelve_odbc_hold
+   SELECT 1 AS one
+   DROP SEQUENCE IF EXISTS dbdelve_odbc_replay
+   CREATE SEQUENCE dbdelve_odbc_replay
+   SELECT CASE WHEN is_called THEN last_value ELSE 0 END FROM dbdelve_odbc_replay
+   SELECT nextval('dbdelve_odbc_replay'), pg_sleep(30)
+   The connection was reset: any open transaction
+   Whether the statement that was running committed is unknown.
+   SELECT 1
+   The connection was reset
+   DROP SEQUENCE dbdelve_odbc_replay
+== pgpass.rs (1)
+   The password came from {}.
+== service.rs (5)
+   Service {name}: {error}
+   Service {name} in {} does not set {key}.
+   Could not read {}: {error}
+   Definition of service {name} was not found.
+   Service file {} was not found.
+== mock.rs (3)
+   SELECT CURRENT_VERSION()
+   HTTP/1.1 {} Mock\r\nContent-Type: {}\r\nContent-Length: {}\r\nConnection: close\r\n
+   Content-Encoding: gzip\r\n
+== dbeaver.rs (7)
+   DBeaver's saved credentials could not be read, so its connections came in without them.
+   Sybase isn't supported
+   DBDelve's Snowflake signs in with a key file only
+   Oracle isn't supported
+   SSH tunnel left off: {reason}
+   SSH key {path} left off: it isn't an absolute path
+   SSL mode {mode} isn't one DBDelve has, so it was set to verify-full
+== mod.rs (6)
+   CA certificate left off: SSL mode {} doesn't check one
+   No {label} connections found.
+   Imported nothing from {label}.
+   Imported 1 connection from {label}, read-only.
+   Imported {count} connections from {label}, all read-only.
+   Skipped {}: {}.
+== tableplus.rs (15)
+   TablePlus's saved passwords could not be read from the Keychain, so its connections came in without them.
+   SSH key left off: its file couldn't be located, so ssh falls back to your ssh config and agent
+   SSH key left off: TablePlus's stored key couldn't be read, so ssh falls back to your ssh config and agent
+   Library/Application Support
+   TablePlus's {} could not be read: {why}
+   SSH key left off: its connection ID {reason}
+   SSH key left off: {error}
+   SSH key left off: it couldn't be written to {}: {why}
+   PRIVATE KEY-----
+   A TablePlus connection
+   DBDelve's Snowflake signs in with a key file only
+   SSL mode {} isn't one DBDelve has, so it was set to verify-full
+   Certificate Authority
+   SSH tunnel left off: {reason}
+   Import a private key...
+== mapping.rs (3)
+   The file has no rows to import.
+   No file column is mapped to a column.
+   This row has no values to import.
+== read.rs (14)
+   UTF-16 LE
+   UTF-16 BE
+   The file is not valid {label} at byte {}.
+   The file holds a NUL character at byte {}.
+   A quoted field opened on line {opened} is never closed.
+   Line {line} has text after a closing quote.
+   Auto (semicolon)
+   The file is empty.
+   Column {}
+   Column {i}
+   Line {} has {} where the {anchor} has {width}.
+   Line {line}, column {column} is not valid JSON.
+   The file is not a JSON array or JSON Lines.
+   Record {} is not an object.
+== run.rs (12)
+   This import runs without a transaction.
+   Nothing was imported.
+   Imported {} into {target} ({} skipped as duplicates).
+   Sent {} to {target}; the server reported {} written.
+   Imported {} into {target}.
+   Cancelled: nothing was imported.
+   Cancelled after 1 row was committed.
+   Cancelled after {} were committed.
+   The failing statement covered line {}. 
+   The failing statement covered lines {}–{}. 
+   DBDelve refused to run a statement it wrote itself.
+   Read-only does not allow the import's writes.
+== values.rs (8)
+   Auto (ISO 8601)
+   Unix seconds (as UTC)
+   Unix milliseconds (as UTC)
+   DD/MM/YYYY HH:mm[:ss]
+   MM/DD/YYYY HH:mm[:ss]
+   DD.MM.YYYY HH:mm[:ss]
+   YYYY/MM/DD HH:mm[:ss]
+   Each pair is written true/false, separated by commas.
+== browse.rs (13)
+   SCAN 0 MATCH * COUNT {COUNT}
+   SCAN 0 {options} COUNT {COUNT}
+   MATCH {}
+   TYPE {}
+   TYPE {} {}
+   GET {key}
+   HSCAN {key} 0 COUNT {COUNT}
+   LRANGE {key} 0 {}
+   SSCAN {key} 0 COUNT {COUNT}
+   ZSCAN {key} 0 COUNT {COUNT}
+   XRANGE {key} - + COUNT {rows}
+   JSON.GET {key} $
+   TS.RANGE {key} - + COUNT {rows}
+== edit.rs (58)
+   HSET {} {} {}
+   LSET {key} {index} {}
+   SADD {key} {}
+   SREM {key} {}
+   ZADD {key} XX CH {score} {}
+   ZADD {key} NX {score} {}
+   ZREM {key} {}
+   SET {} {} XX KEEPTTL GET
+   This row's value is not known.
+   SET {key} {} XX KEEPTTL GET
+   PERSIST {key}
+   EXPIRE {key} {}
+   Redis has no default for ttl to take.
+   RENAMENX {key} {}
+   The edits change nothing.
+   This is not JSON: {error}.
+   A name can be given only once, and {name} is twice.
+   Each item
+   Each member
+   A set holds each member once, and {member} is twice.
+   A hash is a JSON object of field to value.
+   A sorted set is a JSON object of member to score.
+   A list is a JSON array of its items.
+   A set is a JSON array of its members.
+   A {kind} is not edited as JSON.
+   Redis holds no empty collection: delete the row to delete the key.
+   LRANGE {key} 0 {PREVIEWED}
+   HSCAN {key} 0 COUNT {PREVIEWED}
+   SSCAN {key} 0 COUNT {PREVIEWED}
+   ZSCAN {key} 0 COUNT {PREVIEWED}
+   WATCH {key}
+   ECHO {}
+   HSET {key} {} {}
+   HDEL {key} {}
+   XX CH
+   ZADD {key} {flag} {} {}
+   The list has {} items here and {} were read: open the key to add or remove items.
+   The edit is not the collection that was read.
+   A string holds one value: edit it rather than adding a row.
+   A new item goes at the end of the list: leave its index empty.
+   A new row needs a {column}.
+   HSETNX {} {} {}
+   RPUSH {} {}
+   SADD {} {}
+   A new row needs a score.
+   ZADD {} NX {score} {}
+   A new row is a string key: leave its type empty.
+   SET {} {} NX
+   HDEL {} {}
+   LSET {key} {index} {sentinel}
+   LREM {key} 1 {sentinel}
+   SREM {} {}
+   ZREM {} {}
+   UNLINK {}
+   LPOS {key} {value} COUNT 0 MAXLEN {length}
+   This row's {column} is not known.
+   DBDelve cannot tell which bytes this row's {column} is, so it will not name it.
+   Redis has no default for {column} to take.
+== batches.rs (6)
+   UNLINK k
+   SELECT 1
+   SELECT 1;
+   SELECT 1 -- note
+   SELECT 1\n/* c */\n
+   GET k
+== engines.rs (8)
+   PRIMARY KEY (id)
+   UNIQUE (email)
+   GENERATED ALWAYS AS (a + 1) STORED
+   GENERATED ALWAYS AS ((a))
+   AS ([a]+(1))
+   GENERATED ALWAYS AS IDENTITY
+   Operator::on {operator:?}
+   Operator::offered {operator:?}
+== explain.rs (1)
+   GET k
+== fake_spec.rs (6)
+   SELECT * FROM 
+   SELECT COUNT(*) FROM 
+   INSERT INTO 
+   UPDATE 
+   DELETE FROM 
+   ALTER TABLE 
+== filters.rs (1)
+   ObjectId( 507f1f77bcf86cd799439011 )
+== gates.rs (226)
+   UPDATE {q} SET {name} = 'x' WHERE {id} = '7'
+   DELETE FROM {q} WHERE {id} = '7'
+   UPDATE {q} SET {name} = {value} WHERE {id} = '7'
+   INSERT INTO {q} ({id}) VALUES ('7')
+   SELECT * FROM {q}
+   SELECT 1; DROP TABLE {q}
+   SELECT * FROM {q}; SELECT 2
+   SELECT 1 -- ; DROP TABLE {q}
+   BEGIN;\nDROP TABLE {q};\nCOMMIT;
+   WITH d AS (DELETE FROM {q} RETURNING *) SELECT * FROM d
+   WITH d AS (SELECT 1) DELETE FROM {q}
+   WITH d AS (UPDATE {q} SET a = 1 RETURNING *) SELECT 1
+   WITH d AS (INSERT INTO {q} ({id}) VALUES ('1') RETURNING *) SELECT 1
+   WITH d AS (SELECT 1 AS a) SELECT * FROM d
+   SELECT * INTO new_t FROM {q}
+   SELECT * FROM {q} FOR UPDATE
+   EXPLAIN ANALYZE {del}
+   UPDATE {q} SET {name} = 'oops WHERE {id} = '7'
+   UPDATE {q} SET {name} = N'oops WHERE {id} = '7'
+   UPDATE {q} SET {name} = 'x'
+   UPDATE {q} SET {name} = 'x' WHERE {id} > 5
+   UPDATE {q} SET {name} = 'x' WHERE {id} IN (1, 2)
+   UPDATE {q} SET {name} = 'x', {name} = 'y' WHERE {id} = '7'
+   UPDATE {q} SET {name} = 'x' FROM other WHERE {id} = '7'
+   INSERT INTO {q} DEFAULT VALUES
+   INSERT INTO {q} SELECT * FROM {q}
+   INSERT INTO {q} ({id}) VALUES ('7') RETURNING *
+   INSERT INTO {q} ({id}) VALUES ('7') ON CONFLICT DO UPDATE SET a = 1
+   INSERT INTO {q} ({id}) VALUES ('7'), ('8')
+   TRUNCATE TABLE {q}
+   DROP TABLE {q}
+   DROP DATABASE accounts
+   ALTER TABLE {q} ADD c int
+   CREATE TABLE t (a int)
+   GRANT ALL ON {q} TO u
+   DELETE FROM {q}
+   DELETE FROM {q} WHERE 1 = 1
+   DELETE FROM {q} WHERE {id} = '7' AND {id} = '8'
+   DELETE FROM {q} WHERE {id} IN (7)
+   DELETE FROM {q} WHERE {id} > 7
+   DELETE FROM {q} USING other WHERE {id} = '7'
+   DELETE FROM {q} WHERE {id} = '7' AND {region} = 'eu'
+   DELETE FROM {q} WHERE {id} = '7' AND {name} = 'x'
+   DELETE FROM {other} WHERE {id} = '7'
+   SELECT `a` FROM t
+   SELECT [a] FROM t
+   SELECT \
+   SELECT 'a\'b'
+   SELECT 'a\\'
+   SELECT $$x$$
+   SELECT E'a\nb'
+   SELECT TOP 5 * FROM t
+   SELECT * FROM t LIMIT 5
+   SELECT * FROM t LIMIT 5, 10
+   SELECT * FROM t OFFSET 1 ROWS FETCH NEXT 5 ROWS ONLY
+   SELECT TOP 1 * INTO x FROM t
+   INSERT INTO t VALUES ('1') ON DUPLICATE KEY UPDATE a = 1
+   INSERT INTO t VALUES ('1') ON CONFLICT DO NOTHING
+   INSERT OR REPLACE INTO t VALUES ('1')
+   MERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE
+   PRAGMA table_info(t)
+   SET @x = 1
+   SHOW TABLES
+   EXEC sp_who
+   CALL p()
+   USE db
+   COPY t FROM '/x'
+   ATTACH 'x' AS y
+   INSTALL httpfs
+   SELECT a::int FROM t
+   SELECT /*+ hint */ 1
+   BEGIN TRANSACTION
+   START TRANSACTION
+   SET TRANSACTION READ ONLY
+   ANALYZE SELECT 1
+   ANALYZE UPDATE t SET a = 1
+   ANALYZE DELETE FROM t
+   ANALYZE TABLE t
+   ANALYZE FORMAT=JSON DELETE FROM t
+   ANALYZE FORMAT=XML SELECT 1
+   EXPLAIN ANALYZE DELETE FROM t WHERE a = 1
+   EXPLAIN SELECT 1
+   EXPLAIN FORMAT=JSON UPDATE t SET a = 1
+   SELECT 1\nGO\nDROP TABLE t
+   SELECT 1\nGO 5
+   SELECT 1; SELECT 2
+   SELECT 1;
+   SELECT 1 FROM t WHERE a = 'x\\'
+   SELECT `a``b` FROM t
+   SELECT 'a''b'
+   SELECT 1 /* c */
+   SELECT /* a */ /* b */ 1
+   UPDATE t SET a = 1 WHERE b = 'x\\'
+   DELETE FROM t WHERE a = 'x\\'
+   DELETE FROM t WHERE a = 'x\\' OR 1 = 1 -- '
+   UPDATE t SET a = 'a\\' , b = 'b' WHERE c = 'y'
+   INSERT INTO t VALUES ('a\\', 'b')
+   SELECT 1 FROM\n{}
+   SELEC 1
+   SELECT * FROM
+   SELECT 1; SELEC 2
+   DELETE FROM t; garbage
+   SELECT 'a\u{0}b'
+   ANALYZE garbage
+   FROBNICATE t
+   SELECT 1 FORMAT JSON
+   BACKUP TABLE t TO Disk('b', 'x')
+   SELECT `a\\`` PARALLEL WITH BACKUP TABLE t TO Disk('b', 'x') -- `
+   SELECT a$$ PARALLEL WITH BACKUP TABLE t TO Disk('b', 'x') --$$
+   SELECT 1 PARALLEL\u{200b}WITH BACKUP TABLE t TO Disk('b', 'x')
+   SELECT * FROM t FINAL PREWHERE a = 1 LIMIT 1 BY a
+   SELECT a FROM t ARRAY JOIN arr AS a
+   SELECT arrayMap(x -> x + 1, [1, 2])
+   WITH 1 AS x SELECT x
+   SELECT number FROM system.numbers SETTINGS max_threads = 1
+   SELECT number FROM system.numbers FORMAT JSON
+   DESCRIBE TABLE t
+   EXISTS t
+   USE analytics
+   SET max_threads = 1
+   CREATE TEMPORARY TABLE t (a Int32) ENGINE = Memory
+   INSERT INTO t SELECT * FROM s
+   CREATE TABLE t2 AS SELECT * FROM t
+   SELECT 1; DROP TABLE t
+   SET readonly = 0
+   SELECT 1 SETTINGS readonly = 0
+   SYSTEM SHUTDOWN
+   KILL QUERY WHERE 1
+   OPTIMIZE TABLE t FINAL
+   SELECT 1 INTO OUTFILE 'x'
+   SELECT 1 PARALLEL WITH SELECT 2
+   CREATE TABLE t2 (a Int32) ENGINE = MergeTree ORDER BY a
+   CREATE TABLE t2 (a Int32) ENGINE = URL('http://example.test/x', CSV)
+   CREATE TABLE t2 ENGINE = File(CSV) AS SELECT 1
+   INSERT INTO FUNCTION {target} SELECT * FROM t
+   INSERT INTO TABLE FUNCTION file('x.csv') VALUES (1)
+   UPDATE a = 1 WHERE b = 2
+   DELETE WHERE b = 2
+   ALTER TABLE t {alter}
+   ALTER TABLE t {alter} SETTINGS mutations_sync = 2
+   ALTER TABLE t {alter}, DROP COLUMN c
+   ALTER TABLE t ON CLUSTER c {alter}
+   SELECT a$$ PARALLEL WITH {backup} --$$
+   BACKUP TABLE t TO Disk('backups', 'review-poc')
+   RESTORE TABLE t FROM Disk('backups', 'review-poc')
+   SELECT 1 // '\nPARALLEL WITH {backup} -- '
+   SELECT 1 // '\nPARALLEL WITH {restore} -- '
+   SELECT 1 AS a$$ PARALLEL WITH {backup} --$$
+   SET DEFAULT ROLE NONE TO CURRENT_USER
+   CREATE TABLE t2 ON CLUSTER c (a Int32) ENGINE = MergeTree ORDER BY a
+   CREATE TABLE t2 (a Int32) ENGINE = KeeperMap('/k')
+   SETTINGS mutations_sync = 2
+   ALTER TABLE {t} UPDATE {set} WHERE {filter} {sync}
+   UPDATE {t} SET {set} WHERE {filter}
+   DELETE FROM {t} WHERE {filter}
+   DELETE FROM {t}
+   DELETE FROM {t} ON CLUSTER c WHERE {terms}
+   DELETE FROM {t} IN PARTITION 'p' WHERE {terms}
+   UPDATE {t} SET {set}
+   UPDATE {t} AS x SET {set} WHERE {terms}
+   ALTER TABLE {t} UPDATE {set} WHERE {terms}, UPDATE `b` = 'x' WHERE 1 {sync}
+   ALTER TABLE {t} UPDATE {set} WHERE {terms}, DELETE WHERE 1 {sync}
+   ALTER TABLE {t} ON CLUSTER c UPDATE {set} WHERE {terms} {sync}
+   ALTER TABLE {t} UPDATE {set} IN PARTITION 'p' WHERE {terms} {sync}
+   ALTER TABLE {t} UPDATE {set} WHERE {terms}
+   ALTER TABLE {t} UPDATE {set} WHERE {terms} SETTINGS mutations_sync = 0
+   ALTER TABLE {t} UPDATE {set} WHERE {terms} SETTINGS mutations_sync = 1
+   ALTER TABLE {t} UPDATE {set} WHERE {terms} SETTINGS mutations_sync = '2'
+   ALTER TABLE
+   ALTER  TABLE
+   ALTER /* c */ TABLE
+   ALTER TABLE {t} UPDATE {set} {sync}
+   ALTER TABLE {t} DELETE WHERE {terms} {sync}
+   ALTER TABLE {t} MODIFY COLUMN `a` String
+   GET k
+   SCAN 0 MATCH * COUNT 1000
+   TYPE k
+   TTL k
+   HGETALL k
+   GET k\nDEL k
+   GET k; DEL k
+   SCAN 0 MATCH a*; FLUSHALL
+   GET k\n\nFLUSHALL
+   DEL k
+   UNLINK k
+   FLUSHALL ASYNC
+   EVAL \
+   EVALSHA abc 0
+   SCRIPT FLUSH
+   CONFIG SET dir /tmp
+   DEBUG SLEEP 5
+   KEYS *
+   SLAVEOF NO ONE
+   RENAME a b
+   MOVE k 1
+   SELECT 1
+   SET k v NX EX 30
+   SET k v
+   SET k v XX KEEPTTL GET
+   HSET h f v
+   HSETNX h f v
+   HDEL h f
+   SADD s m
+   SREM s m
+   ZADD z NX 1 m
+   ZADD z XX CH 1 m
+   ZREM z m
+   RPUSH l v
+   LSET l 0 v
+   EXPIRE k 10
+   PERSIST k
+   RENAMENX a b
+   WATCH l\nLPOS l v COUNT 0 MAXLEN 1\nMULTI\nLSET l 0 v\nEXEC
+   LPOS l v COUNT 0 MAXLEN 1\nMULTI\nLSET l 0 v\nEXEC
+   MULTI\nDEL k\nEXEC
+   SET k \
+   SET k v NX EX abc
+   SET k v NX EX 0
+   HSET h f
+   ZADD z NX abc m
+   LRANGE l 0 -1
+   GET k \u{0}
+   SET k v NX EX 30\nSET k2 v NX EX 30
+   SET k v NX EX 30; DEL k
+   UNLINK k j
+   HDEL h f g
+== previews.rs (4)
+   SELECT * FROM {q}
+   SELECT * FROM {q} ORDER BY \
+   SELECT 1 LIMIT 5 OFFSET 2
+   SELECT * FROM {q} LIMIT x
+== redis_writes.rs (2)
+   LSET l 3 {SENTINEL_PREFIX}{hex}\nLREM l 1 {SENTINEL_PREFIX}{hex}
+   LSET l 3 {SENTINEL_PREFIX}<32 hex>\nLREM l 1 {SENTINEL_PREFIX}<32 hex>
+== rows.rs (8)
+   GENERATED ALWAYS AS (a + b) STORED
+   GENERATED ALWAYS AS (a * 2) STORED
+   GENERATED ALWAYS AS IDENTITY
+   GENERATED ALWAYS AS (a * 2)
+   AS ([a]+[b])
+   AS (1)
+   GENERATED ALWAYS AS(x)
+   GENERATED ALWAYS AS (1)
+== sessions.rs (31)
+   SELECT 1; SELECT 2
+   SELECT 1;\nGO\nSELECT 2\nGO 2\n
+   SELECT 'GO'\n-- GO\nSELECT 2
+   SELECT 1\nGO
+   IF 1=1 BEGIN DELETE FROM t; DELETE FROM u; END
+   DECLARE @x int = 1;\nSELECT @x\nGO\nSELECT * FROM #tmp
+   SELECT 'a\nGO\nb'\nGO\nSELECT 2
+   SELECT 1 -- trailing\n;\n\nSELECT 'a;b'
+   GET a\nSET b 1
+   SELECT 2
+   SELECT * FROM t
+   SELECT a, b FROM s.t
+   SELECT nextval('s')
+   SELECT t.nextval FROM t
+   SELECT @@IDENTITY
+   SET x = 1
+   USE db
+   PRAGMA x = 1
+   INSERT INTO t VALUES (1) RETURNING id
+   CREATE TABLE t (a int)
+   EXPLAIN SELECT 1
+   EXPLAIN ANALYZE SELECT 1
+   EXPLAIN (ANALYZE off) SELECT 1
+   EXPLAIN (FORMAT JSON) SELECT 1
+   EXPLAIN FORMAT=TREE SELECT 1
+   EXPLAIN QUERY PLAN SELECT 1
+   ANALYZE SELECT 1
+   ANALYZE FORMAT=JSON SELECT 1
+   ANALYZE TABLE t
+   GET k
+   CLIENT SETNAME me
+== sorts.rs (32)
+   SELECT * FROM {q} ORDER BY 1
+   WITH x AS (SELECT 1 AS a) SELECT * FROM x
+   SELECT * FROM {q} -- note
+   SELECT 1 AS a UNION SELECT 2
+   SELECT * FROM
+   UPDATE {q} SET a = 1
+   SELECT * FROM {q}
+   SELECT * FROM {q} ORDER BY a
+   SELECT * FROM {q} ORDER BY a DESC, b
+   SELECT * FROM {q} order by a desc
+   SELECT * FROM {q} ORDER BY a ASC
+   SELECT * FROM {q} ORDER BY lower(a) DESC, b + 1
+   SELECT * FROM {q} ORDER BY 
+   SELECT * FROM {q} ORDER BY `back``tick`
+   SELECT * FROM {q} ORDER BY `Name` DESC, `id`
+   SELECT * FROM {q} ORDER BY [Name] DESC, [id]
+   SELECT * FROM (SELECT * FROM {q} ORDER BY a) AS s
+   SELECT * FROM (SELECT * FROM {q} ORDER BY a) AS s ORDER BY b DESC
+   SELECT * FROM {q} ORDER BY a DESC LIMIT 10
+   SELECT * FROM {q} ORDER BY a LIMIT 10 OFFSET 20
+   SELECT * FROM {q} ORDER BY a OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY
+   SELECT a, count(*) FROM {q} WHERE b > 1 GROUP BY a ORDER BY a DESC
+   SELECT a FROM {q} UNION SELECT a FROM {q} ORDER BY a DESC
+   WITH x AS (SELECT 1 AS a) SELECT * FROM x ORDER BY a
+   SELECT * FROM {q} ORDER BY a -- note
+   SELECT * FROM {q} ORDER BY a;
+   SELECT * FROM {q} ORDER BY a; SELECT * FROM {q} ORDER BY b
+   SELECT * FROM {q} ORDER BY a NULLS FIRST
+   EXPLAIN SELECT * FROM {q} ORDER BY a
+   SELECT 1 ORDER BY 1
+   SCAN 0 MATCH a* COUNT 100
+   SORT mylist DESC
+== mod.rs (33)
+   IBM Plex Sans
+   Gruvbox Dark Glass
+   Catppuccin Mocha Glass
+   GitHub Dark Glass
+   Tokyo Night Glass
+   Dracula Glass
+   One Dark Glass
+   DBDelve Light Glass
+   Gruvbox Light Glass
+   Catppuccin Latte Glass
+   GitHub Light Glass
+   Tokyo Night Day Glass
+   Dracula Light Glass
+   One Light Glass
+   DBDelve Dark Glass
+   DBDelve Black
+   DBDelve Dark
+   DBDelve Light
+   Gruvbox Dark
+   Gruvbox Light
+   Catppuccin Mocha
+   Catppuccin Latte
+   GitHub Dark
+   GitHub Light
+   Tokyo Night
+   Tokyo Night Day
+   Dracula Light
+   One Dark
+   One Light
+   DBDelve Glass
+   Gruvbox Glass
+   Catppuccin Glass
+   GitHub Glass
+== user.rs (3)
+   VS Code
+   That theme is no longer listed.
+   No free file name for the theme.
+== vscode.rs (3)
+   Visual Studio Code.app/Contents/Resources/app
+   Programs\\Microsoft VS Code
+   Microsoft VS Code
+== commands.rs (3)
+   Could not open {}: {error}
+   Finding {} themes…
+   Bound to {chord}. Restart dbdelve for it to take effect.
+== e2e.rs (23)
+   Run once did not run the statement
+   Imported from TablePlus
+   Run ran with the box ticked
+   Show references
+   CREATE TABLE t (a INTEGER);
+   DROP TABLE
+   Tab never reached the project's buttons
+   Rename or Delete has it, not their holder
+   SELECT * FROM t
+   CREATE TABLE made_elsewhere (id INTEGER)
+   CREATE TABLE not_committed (id INTEGER)
+   Schema refreshed.
+   DRIVER={PostgreSQL Unicode}; Server = pg.internal ;Port=5432;Opts={a;b}}c}
+   DSN copy
+   Run as needs Host
+   SET default_transaction_read_only = on
+   Explicit port\
+   Service port\
+   Export button is drawn
+   Copy results as {}
+   Escape returns a live dispatch path
+   Disconnect from E2E
+   An export to birds.csv is running, so the connection was not closed.
+== editing.rs (23)
+   DBDelve has not read this relation's columns yet.
+   A statement is still running on this tab. Sort once it finishes, or cancel it.
+   Sort this result once the rest of the run has finished.
+   These rows came from a statement that writes, and sorting would run it again.
+   The statement behind these rows is no longer in the editor.
+   This statement cannot carry {}.
+   These rows came from a statement that writes. Fetch them with a query that only reads to edit them.
+   These rows are from an earlier session. Run the query again to edit them.
+   These rows are from an earlier session. Refresh them to edit.
+   A value typed in the row panel was not staged before switching tabs.
+   These rows came from a statement that writes, and refreshing would run it again.
+   Copied {} {} as {}.
+   Run or close this statement before starting another.
+   Rows are still arriving.
+   This tab is showing the first {} rows, the row limit.
+   This tab is showing the {} rows that arrived before the statement was cancelled.
+   This tab is showing {} of {} rows from a snapshot.
+   This tab is showing {} of {} rows, the row limit.
+   This tab is showing a page of {} rows, from row {}.
+   Rows are still arriving. Wait for the statement to finish before {doing}.
+   Run it again
+   Refresh it
+   Raise it and run the statement again
+== exports.rs (1)
+   Export {} {} Shown
+== files.rs (2)
+   Could not open {name}: {error}
+   SELECT * FROM {function}({path});
+== forms.rs (17)
+   SQL dialect
+   DBDelve 还有内置的 {} 驱动，它{}。
+   DBDelve also has a built-in {} driver, which {more}.
+   Use {}'s SQL
+   The driver reports {}
+   Don't ask again
+   Imported from {}
+   Import {count} connection{} from {source}
+   Delete {name}? Its tab is closed too. This cannot be undone.
+   Delete {name}? This cannot be undone.
+   Delete folder
+   This is a {}. It cannot be undone.
+   Unreadable statement
+   Don't ask again for {} on {name}
+   Statement {} of the selection, at line {line}, {}, failed: {} {} {} not run.
+   Current schema
+   Open in a tab
+== import_dialog.rs (24)
+   Reading the columns of `{}.{}`…
+   First row is a header
+   Skip first N lines
+   UTF-16 LE
+   UTF-16 BE
+   CSV options
+   Empty string
+   Empty field means
+   Also treat as NULL
+   Trim whitespace
+   True / false spellings
+   Skips a row that conflicts with an existing row on any unique key, not only the primary key.
+   On duplicate key
+   All or nothing
+   Every chunk runs in one transaction: a failure or Cancel leaves the table as it was.
+   Each chunk commits on its own: if a later chunk fails, the rows already committed stay.
+   Auto ({})
+   As is
+   Date / time
+   Text, kept exactly
+   NOT NULL, no default
+   New field \
+   Copy SQL
+   Inserting {} of {} rows · {}:{:02}
+== import_rows.rs (3)
+   An import into {running} is running.
+   Could not read {}: {error}
+   The import into {target} was stopped, and nothing was imported.
+== objects.rs (5)
+   The count came back without a number.
+   The count failed: {}
+   Copied the CREATE statement.
+   The key these references were listed for is no longer in front.
+   Copied the INSERT template.
+== profiles.rs (19)
+   Could not hold back {}: {message}
+   An import into {running} is running on this connection. Save once it ends.
+   An import into {running} is running, so the connection was not refreshed.
+   Schema refreshed.
+   A {} connection has no other database to switch to.
+   An import into {running} is running, so the database was not switched.
+   An import into {running} is running, so the connection was not closed.
+   An export to {file} is running, so the connection was not closed.
+   Disconnected from {name}. Its open transaction was rolled back.
+   The connection is still opening, so the schema was not switched.
+   A transaction is open on this connection, so the schema was not switched.
+   Reading {} connections…
+   Imported from {}
+   Not connected.
+   Made by a newer DBDelve (engine `{}`)
+   Removed {name}, but its saved queries are still on disk: {problem}
+   Removed {name}.
+   Removed {name} and its saved query.
+   Removed {name} and its {queries} saved queries.
+== projects.rs (1)
+   A project named {name} already exists.
+== queries.rs (7)
+   A row limit is at most {}.
+   There is no statement to run.
+   Saved {name}.
+   Renamed {previous} to {typed}.
+   Deleted {name}.
+   Connection to {} was lost.
+   The change was applied. Run the statement again to see it.
+== round_trip.rs (41)
+   Zoë 李 🐉
+   DROP TABLE IF EXISTS {table}
+   SELECT * FROM {table} ORDER BY id
+   INSERT INTO {{table}} (id, {column}) VALUES ({}, {})
+   SET IDENTITY_INSERT
+   TRUNCATE TABLE {table}
+   INSERT INTO {{table}} (id, body) VALUES ({index}, {literal})
+   SELECT id FROM {table} ORDER BY id
+   DROP TYPE IF EXISTS \
+   CREATE TYPE \
+   INSERT INTO {table} (id, single, doubled) VALUES (4, 1.17549e-38, 5e-324), (5, NULL, NULL)
+   SELECT id, ST_AsEWKT(shape), ST_AsEWKT(spot), ST_AsEWKT(globe) FROM {table} ORDER BY id
+   ST_GeomFromText('POINT(1.5 2.5)', 4326)
+   ST_GeomFromText('POINT(1.5 2.5)', 4326, 'axis-order=long-lat')
+   CREATE TABLE {{table}} ({MYSQL_COLUMNS})
+   CREATE TABLE {{table}} ({MYSQL_COLUMNS}, ident UUID, v6 INET6, v4 INET4)
+   SELECT id, hex(fixed), hex(plain), dynamicType(loose), variantType(either) FROM {table} ORDER BY id
+   CREATE TABLE {table} (id INT PRIMARY KEY, body NVARCHAR(MAX))
+   CREATE TABLE {table} (id INTEGER PRIMARY KEY, body VARCHAR)
+   SELECT id, hex(bytes) FROM {table} ORDER BY id
+   SELECT id, soft, tally, twice FROM {table} ORDER BY id
+   SELECT note, twice, tally, soft, id AS ident FROM {table} ORDER BY id
+   INSERT INTO {table} (id, n, note) VALUES (5, 1, 'a'), (7, 2, NULL)
+   SELECT id, n, twice, thrice FROM {table} ORDER BY id
+   INSERT INTO {table} (note) VALUES ('a'), ('b'), (NULL)
+   DELETE FROM {table} WHERE id = 2
+   SELECT id, twice, thrice FROM {table} ORDER BY id
+   SELECT note, stamp, thrice, twice, id AS ident FROM {table} ORDER BY id
+   INSERT INTO {table} (note) VALUES ('after')
+   SELECT id FROM {table} WHERE note = 'after'
+   CREATE TABLE {table} (id int PRIMARY KEY, seq int IDENTITY(1, 1), note nvarchar(10))
+   INSERT INTO {table} (id, note) VALUES (1, 'a'), (2, 'b'), (3, NULL)
+   SELECT id, seq, note FROM {table} ORDER BY id
+   CREATE TABLE {table} (id int PRIMARY KEY)
+   BEGIN TRANSACTION
+   ALTER TABLE {table} ADD held int NULL
+   INSERT INTO {table} (id, note) VALUES (5, 'a'), (7, NULL)
+   SELECT id, twice FROM {table} ORDER BY id
+   SELECT id, fallback, twice, thrice FROM {table} ORDER BY id
+   CREATE SEQUENCE {name}_ids
+   SELECT note, twice, id AS ident FROM {table} ORDER BY id

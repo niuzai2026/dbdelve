@@ -65,12 +65,12 @@ const DEFAULT_DATABASES: u32 = 16;
 /// ACL user and may be absent, as may the password; the path is the database
 /// number.
 pub fn config_from_url(url: &str) -> Result<ServerConfig, String> {
-    let parsed =
-        url::Url::parse(url).map_err(|error| format!("Connection URL is invalid: {error}"))?;
+    let parsed = url::Url::parse(url)
+        .map_err(|error| format!("{}: {error}", crate::i18n::tr("Connection URL is invalid")))?;
     let host = parsed
         .host_str()
         .filter(|host| !host.is_empty())
-        .ok_or_else(|| "Connection URL does not contain a host.".to_string())?
+        .ok_or_else(|| crate::i18n::tr("Connection URL does not contain a host.").to_string())?
         .to_string();
     if let Some(fragment) = parsed.fragment() {
         return Err(format!(
@@ -98,14 +98,16 @@ pub fn config_from_url(url: &str) -> Result<ServerConfig, String> {
     }
     let sslmode = match (tls, sslmode) {
         (true, Some(SslMode::Disable)) => {
-            return Err("Connection URL is rediss:// but sets sslmode=disable.".into());
+            return Err(
+                crate::i18n::tr("Connection URL is rediss:// but sets sslmode=disable.").into(),
+            );
         }
         (true, Some(SslMode::Prefer)) => {
-            return Err(
+            return Err(crate::i18n::tr(
                 "Connection URL is rediss:// but sets sslmode=prefer, which can fall back to \
-                 plaintext."
-                    .into(),
-            );
+                 plaintext.",
+            )
+            .into());
         }
         (_, Some(mode)) => mode,
         (true, None) => SslMode::VerifyFull,
@@ -427,11 +429,11 @@ impl Connection {
                     if let Some(live) = session.as_mut() {
                         live.multi = false;
                     }
-                    "The MULTI it opened was discarded."
+                    crate::i18n::tr("The MULTI it opened was discarded.")
                 }
                 Err(_) => {
                     *session = None;
-                    "The session was closed to drop the MULTI it opened."
+                    crate::i18n::tr("The session was closed to drop the MULTI it opened.")
                 }
             };
             error.message = format!("{} {note}", error.message);

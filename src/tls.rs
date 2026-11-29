@@ -69,29 +69,32 @@ impl SslMode {
     }
 
     pub fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Disable => "Disable",
             Self::Prefer => "Prefer",
             Self::Require => "Require",
             Self::VerifyCa => "Verify CA",
             Self::VerifyFull => "Verify Full",
-        }
+        })
     }
 
     /// What the mode actually promises, for the line under the selector. A
     /// person choosing between five words deserves to know that two of them
     /// encrypt without checking who answered.
     pub fn explanation(self) -> &'static str {
+        let tr = crate::i18n::tr;
         match self {
-            Self::Disable => "Never encrypted.",
-            Self::Prefer => "Encrypted when the server offers it. The certificate is not checked.",
-            Self::Require => "Always encrypted. The certificate is not checked.",
-            Self::VerifyCa => {
-                "The certificate must be signed by a trusted authority. Its host name is not checked."
+            Self::Disable => tr("Never encrypted."),
+            Self::Prefer => {
+                tr("Encrypted when the server offers it. The certificate is not checked.")
             }
-            Self::VerifyFull => {
-                "The certificate must be signed by a trusted authority and issued for this host."
-            }
+            Self::Require => tr("Always encrypted. The certificate is not checked."),
+            Self::VerifyCa => tr(
+                "The certificate must be signed by a trusted authority. Its host name is not checked.",
+            ),
+            Self::VerifyFull => tr(
+                "The certificate must be signed by a trusted authority and issued for this host.",
+            ),
         }
     }
 
@@ -110,11 +113,18 @@ impl SslMode {
             // driver has no way to express that order, and treating it as
             // `prefer` would reverse it — quietly preferring the opposite
             // thing to the one that was asked for.
-            "allow" => Err(
-                "sslmode=allow is not supported: the driver cannot try plaintext before TLS."
-                    .to_string(),
-            ),
-            other => Err(format!("sslmode={other} is not an SSL mode.")),
+            "allow" => Err(crate::i18n::tr(
+                "sslmode=allow is not supported: the driver cannot try plaintext before TLS.",
+            )
+            .to_string()),
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            other => Err(match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("sslmode={other} 不是 SSL 模式。")
+                }
+                _ => format!("sslmode={other} is not an SSL mode."),
+            }),
         }
     }
 
@@ -215,8 +225,11 @@ pub fn root_certificates(
         }
         if store.is_empty() {
             return Err(match loaded.errors.first() {
-                Some(error) => format!("Could not read the system certificates: {error}"),
-                None => "The system holds no certificate authorities.".to_string(),
+                Some(error) => format!(
+                    "{}{error}",
+                    crate::i18n::tr("Could not read the system certificates: ")
+                ),
+                None => crate::i18n::tr("The system holds no certificate authorities.").to_string(),
             });
         }
         return Ok(kept);

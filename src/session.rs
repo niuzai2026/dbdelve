@@ -141,9 +141,13 @@ impl Profile {
     /// once, said to the user when one does.
     pub(crate) fn in_turn(&self) -> Option<&'static str> {
         if self.in_transaction {
-            Some("Ran one at a time: a transaction is open on this connection.")
+            Some(crate::i18n::tr(
+                "Ran one at a time: a transaction is open on this connection.",
+            ))
         } else if self.session_changed {
-            Some("Ran one at a time: this connection's session settings were changed.")
+            Some(crate::i18n::tr(
+                "Ran one at a time: this connection's session settings were changed.",
+            ))
         } else {
             None
         }
@@ -851,8 +855,9 @@ impl Session {
         window: &mut Window,
         cx: &mut Context<Workspace>,
     ) -> Self {
-        let explorer_filter =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Filter queries and objects…"));
+        let explorer_filter = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(crate::i18n::tr("Filter queries and objects…"))
+        });
         cx.subscribe(&explorer_filter, {
             let id = id.clone();
             move |workspace, _, event: &InputEvent, cx| {
@@ -872,7 +877,8 @@ impl Session {
         })
         .detach();
 
-        let save_name = cx.new(|cx| InputState::new(window, cx).placeholder("Query name"));
+        let save_name =
+            cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::tr("Query name")));
         // Subscribed with the window, because confirming a save can swap the
         // editor's buffer and that cannot be done without one.
         cx.subscribe_in(
@@ -1383,7 +1389,14 @@ pub(crate) fn query_name_refusal(
     saved_queries
         .iter()
         .find(|saved| Some(saved.as_str()) != keeping && store::same_query_name(saved, name))
-        .map(|saved| format!("A query named {saved} already exists."))
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        .map(|saved| match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("名为 {saved} 的查询已存在。")
+            }
+            _ => format!("A query named {saved} already exists."),
+        })
 }
 
 /// What the Delete dialog asks about.
@@ -1909,7 +1922,7 @@ impl<G: Clone> Queue<G> {
                     // A set after the first has no statement of its own to be
                     // named after: one batch produced them all, and the chip
                     // says which of its results this is.
-                    sql: format!("Result {}", offset + 2),
+                    sql: format!("{} {}", crate::i18n::tr("Result"), offset + 2),
                     start,
                     state: QueryState::Complete {
                         rows: set.total_rows(),
@@ -1989,7 +2002,10 @@ fn give_slot_back<G: PartialEq>(
     let borrowed = std::mem::replace(results, grid);
     let left = match std::mem::replace(query, state) {
         QueryState::Running { .. } | QueryState::Idle => QueryState::Failed(DbError {
-            message: "This result was interrupted. Run the statement again to see it.".into(),
+            message: crate::i18n::tr(
+                "This result was interrupted. Run the statement again to see it.",
+            )
+            .into(),
             position: None,
         }),
         left => left,

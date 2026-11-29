@@ -472,19 +472,19 @@ pub(in crate::db) fn review_notes(sql: &str) -> Vec<String> {
     let any = |write: fn(Write) -> bool| writes.iter().any(|statement| write(write_of(statement)));
     let mut notes = Vec::new();
     if statements.len() > writes.len() {
-        notes.push(WRITTEN_AS_TEXT.to_string());
+        notes.push(crate::i18n::tr(WRITTEN_AS_TEXT).to_string());
     }
     if !writes.is_empty() {
-        notes.push(ONE_ROW.to_string());
+        notes.push(crate::i18n::tr(ONE_ROW).to_string());
     }
     if any(|write| matches!(write, Write::Update(UpdateSpelling::AlterUpdate))) {
-        notes.push(MUTATION.to_string());
+        notes.push(crate::i18n::tr(MUTATION).to_string());
     }
     if any(|write| matches!(write, Write::Delete)) {
-        notes.push(PROJECTION_DELETE.to_string());
+        notes.push(crate::i18n::tr(PROJECTION_DELETE).to_string());
     }
     if statements.len() > 1 {
-        notes.push(NO_TRANSACTION.to_string());
+        notes.push(crate::i18n::tr(NO_TRANSACTION).to_string());
     }
     notes
 }

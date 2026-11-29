@@ -91,7 +91,7 @@ impl Workspace {
                     }
                     None => {
                         found.session.notice =
-                            Some("The clipboard holds no rows to import.".into());
+                            Some(crate::i18n::tr("The clipboard holds no rows to import.").into());
                         cx.notify();
                     }
                 }
@@ -114,8 +114,14 @@ impl Workspace {
                 )
             });
         match target {
-            None => self.note("Open a table to import rows into.".into(), cx),
-            Some((_, _, false)) => self.note("This view takes no imported rows.".into(), cx),
+            None => self.note(
+                crate::i18n::tr("Open a table to import rows into.").into(),
+                cx,
+            ),
+            Some((_, _, false)) => self.note(
+                crate::i18n::tr("This view takes no imported rows.").into(),
+                cx,
+            ),
             Some((schema, table, true)) => return Some((schema, table)),
         }
         None
@@ -148,7 +154,17 @@ impl Workspace {
         // A session holds one dialog, and replacing a running one would drop
         // its connection mid-import.
         if let Some(running) = self.running_import_into(&profile.id) {
-            self.note(format!("An import into {running} is running."), cx);
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            self.note(
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("正在导入到 {running}。")
+                    }
+                    _ => format!("An import into {running} is running."),
+                },
+                cx,
+            );
             return false;
         }
         if profile.session.import_rows.is_some() {
@@ -230,7 +246,17 @@ impl Workspace {
                 .file_name()
                 .unwrap_or(path.as_os_str())
                 .to_string_lossy();
-            self.note(format!("{name} is not a CSV, TSV or JSON file."), cx);
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            self.note(
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{name} 不是 CSV、TSV 或 JSON 文件。")
+                    }
+                    _ => format!("{name} is not a CSV, TSV or JSON file."),
+                },
+                cx,
+            );
             return;
         };
         let Some(generation) = self
@@ -357,7 +383,8 @@ impl Workspace {
         let Some(connection) = connection else {
             // The connect landing loads them.
             if !connecting {
-                dialog.structure = StructureState::Failed("The connection is not open.".into());
+                dialog.structure =
+                    StructureState::Failed(crate::i18n::tr("The connection is not open.").into());
                 self.recheck_import(profile, cx);
             }
             return;
@@ -632,7 +659,7 @@ impl Workspace {
             return;
         };
         let Some(connection) = connection else {
-            dialog.error = Some("The connection is not open.".into());
+            dialog.error = Some(crate::i18n::tr("The connection is not open.").into());
             cx.notify();
             return;
         };
@@ -928,7 +955,8 @@ fn import_inputs(
                 .placeholder("0")
                 .validate(|text, _| text.chars().all(|c| c.is_ascii_digit()))
         }),
-        null_word: cx.new(|cx| InputState::new(window, cx).placeholder("e.g. NULL or \\N")),
+        null_word: cx
+            .new(|cx| InputState::new(window, cx).placeholder(crate::i18n::tr("e.g. NULL or \\N"))),
         booleans: cx.new(|cx| InputState::new(window, cx).default_value(options.booleans.text())),
     };
     // `false` where the text is not an option yet: an emptied delimiter,
@@ -983,24 +1011,42 @@ fn writes_option(
 /// commit as it goes keeps the chunks that landed, and the one out when it
 /// stopped may land too.
 fn stopped_note(target: &str, atomic: bool, landed: usize, rows: usize) -> String {
+    // Chinese and English order the sentence differently, so the two
+    // wordings are spelled out rather than keyed in parts.
+    let zh = crate::i18n::language() == crate::i18n::Language::SimplifiedChinese;
     let committed = match (atomic, landed) {
         (true, _) if landed == rows => {
-            return format!(
-                "The import into {target} was stopped as it committed, so its rows may have \
-                 been imported."
-            );
+            return if zh {
+                format!("导入到 {target} 的操作在提交时被停止，其行可能已导入。")
+            } else {
+                format!(
+                    "The import into {target} was stopped as it committed, so its rows may have \
+                     been imported."
+                )
+            };
         }
         (true, _) => {
-            return format!("The import into {target} was stopped, and nothing was imported.");
+            return if zh {
+                format!("导入到 {target} 的操作被停止，没有导入任何行。")
+            } else {
+                format!("The import into {target} was stopped, and nothing was imported.")
+            };
         }
+        (false, 0) if zh => "0 行".to_string(),
         (false, 0) => "no rows".to_string(),
+        (false, 1) if zh => "1 行".to_string(),
         (false, 1) => "1 row".to_string(),
+        (false, n) if zh => format!("{} 行", group_thousands(n as u64)),
         (false, n) => format!("{} rows", group_thousands(n as u64)),
     };
-    format!(
-        "The import into {target} was stopped with {committed} committed, and perhaps the chunk \
-         it was sending."
-    )
+    if zh {
+        format!("导入到 {target} 的操作被停止，已提交 {committed}，正在发送的那一块可能也已提交。")
+    } else {
+        format!(
+            "The import into {target} was stopped with {committed} committed, and perhaps the chunk \
+             it was sending."
+        )
+    }
 }
 
 /// Stop asking for more of the run, and stop the statement it has out on the

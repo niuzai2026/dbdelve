@@ -260,7 +260,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let target = action.target;
-        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Rows"));
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::tr("Rows")));
         cx.subscribe_in(
             &input,
             window,
@@ -287,7 +287,10 @@ impl Workspace {
                             ),
                             cx,
                         ),
-                        _ => workspace.note("A row limit is a whole number above zero.".into(), cx),
+                        _ => workspace.note(
+                            crate::i18n::tr("A row limit is a whole number above zero.").into(),
+                            cx,
+                        ),
                     }
                 }
                 InputEvent::Blur => {
@@ -1220,11 +1223,18 @@ impl Workspace {
             workspace.refuse_run(tab, message.into(), cx);
         };
 
-        let cannot = format!(
-            "{} cannot {}.",
-            engine.label(),
-            action.mode.label().to_lowercase()
-        );
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let cannot = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("{} 无法执行{}。", engine.label(), action.mode.label())
+            }
+            _ => format!(
+                "{} cannot {}.",
+                engine.label(),
+                action.mode.label().to_lowercase()
+            ),
+        };
         if engine.explain_prefix(action.mode).is_none() {
             // Reachable only if a menu offers a mode the engine does not have,
             // which is what `explain_prefix` returning `None` is there to stop.
@@ -1234,7 +1244,13 @@ impl Workspace {
         let (start, sql) = match self.sql_to_run(&editor, cx) {
             Some(Ok(statement)) => statement,
             Some(Err(message)) => return failure(self, &message, cx),
-            None => return failure(self, "There is no statement to explain.", cx),
+            None => {
+                return failure(
+                    self,
+                    crate::i18n::tr("There is no statement to explain."),
+                    cx,
+                );
+            }
         };
         if let Err(message) = sql::explainable(engine, &sql) {
             return failure(self, &message, cx);
@@ -1322,7 +1338,7 @@ impl Workspace {
         // Only a buffer with nowhere to go has to ask for a name.
         if self.named() {
             match self.persist_buffer(cx) {
-                Ok(()) => self.note("Saved query.".into(), cx),
+                Ok(()) => self.note(crate::i18n::tr("Saved query.").into(), cx),
                 Err(message) => self.note(message, cx),
             }
             return;
@@ -1743,7 +1759,11 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let placeholder = if folder { "Folder name" } else { "Query name" };
+        let placeholder = if folder {
+            crate::i18n::tr("Folder name")
+        } else {
+            crate::i18n::tr("Query name")
+        };
         let input = cx.new(|cx| {
             let mut input = InputState::new(window, cx).placeholder(placeholder);
             input.set_value(name.clone(), window, cx);
@@ -2094,7 +2114,7 @@ impl Workspace {
 
         let Some(connection) = connection else {
             *state = QueryState::Failed(DbError {
-                message: "The connection is not open.".into(),
+                message: crate::i18n::tr("The connection is not open.").into(),
                 position: None,
             });
             cx.notify();

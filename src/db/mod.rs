@@ -192,11 +192,11 @@ impl Syntax {
     }
 
     pub fn placeholder(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Sql => "Write SQL…",
             Self::Mongo => "Write a query, like db.collection.find({})…",
             Self::Redis => "Write a command, like GET key…",
-        }
+        })
     }
 }
 
@@ -221,20 +221,20 @@ impl ExplainMode {
     pub const ALL: [Self; 2] = [Self::Plan, Self::Analyze];
 
     pub fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Plan => "Explain",
             Self::Analyze => "Explain Analyze",
-        }
+        })
     }
 
     /// Said in front of the choice, because the cost of picking wrong is a
     /// write the user did not mean to make. What each one *does*, in the
     /// server's own vocabulary -- not a sentence about it.
     pub fn caption(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Plan => "print query plan",
             Self::Analyze => "run query and print query plan",
-        }
+        })
     }
 }
 
@@ -303,7 +303,9 @@ impl Engine {
     ];
 
     pub fn label(self) -> &'static str {
-        self.spec().label
+        // Proper nouns come back unchanged; the one descriptive name,
+        // "Generic SQL", is keyed in the dictionary.
+        crate::i18n::tr(self.spec().label)
     }
 
     /// The spelling stored in `profiles.toml`. Changing one of these strings
@@ -856,18 +858,18 @@ pub(super) fn percent_decoded(value: &str) -> Result<String, String> {
 /// A server engine's URL, read by dbdelve rather than by any driver: the
 /// userinfo, host, port and database, plus the two TLS keys dbdelve owns.
 pub(super) fn server_from_url(url: &str, engine: &str) -> Result<ServerConfig, String> {
-    let parsed =
-        url::Url::parse(url).map_err(|error| format!("Connection URL is invalid: {error}"))?;
+    let parsed = url::Url::parse(url)
+        .map_err(|error| format!("{}: {error}", crate::i18n::tr("Connection URL is invalid")))?;
 
     let host = parsed
         .host_str()
         .filter(|host| !host.is_empty())
-        .ok_or_else(|| "Connection URL does not contain a host.".to_string())?
+        .ok_or_else(|| crate::i18n::tr("Connection URL does not contain a host.").to_string())?
         .to_string();
     let database = parsed.path().trim_start_matches('/').to_string();
     let user = percent_decoded(parsed.username())?;
     if user.is_empty() {
-        return Err("Connection URL does not contain a username.".into());
+        return Err(crate::i18n::tr("Connection URL does not contain a username.").into());
     }
 
     let mut sslmode = SslMode::default();
@@ -939,8 +941,9 @@ impl SshTunnel {
     /// resolves against wherever the app was launched from, `/` for one
     /// opened from Finder.
     pub fn identity_file_error(path: &str) -> Option<String> {
-        (!path.starts_with("~/") && !std::path::Path::new(path).is_absolute())
-            .then(|| "Identity file must be an absolute path to the key file.".to_owned())
+        (!path.starts_with("~/") && !std::path::Path::new(path).is_absolute()).then(|| {
+            crate::i18n::tr("Identity file must be an absolute path to the key file.").to_owned()
+        })
     }
 }
 
@@ -1540,7 +1543,9 @@ impl Connection {
                 },
             ),
             false if hold() => connection.query(sql, cancel, fetch),
-            false => Err(plain_error("Cancelled before it was sent.".into())),
+            false => Err(plain_error(
+                crate::i18n::tr("Cancelled before it was sent.").into(),
+            )),
         };
         if let Some(slot) = slot.get()
             && let Ok(mut running) = cancel.0.lock()
@@ -2656,7 +2661,9 @@ impl Fetch<'_> {
     fn hold(&self) -> Result<(), DbError> {
         match self.held.is_none_or(|held| held()) {
             true => Ok(()),
-            false => Err(plain_error("Cancelled before it was sent.".into())),
+            false => Err(plain_error(
+                crate::i18n::tr("Cancelled before it was sent.").into(),
+            )),
         }
     }
 }

@@ -121,14 +121,14 @@ impl Workspace {
         let target = form.target();
         let brand = theme::engine_brand(target.engine, t, &t.logo_planes());
         let title = match form.name.read(cx).value().trim() {
-            "" if form.editing.is_some() => "Edit connection".to_string(),
-            "" => "New connection".to_string(),
+            "" if form.editing.is_some() => crate::i18n::tr("Edit connection").to_string(),
+            "" => crate::i18n::tr("New connection").to_string(),
             name => name.to_string(),
         };
         let mono = fonts(cx).family(FontSlot::Editor).clone();
         let close = match ui::chord_hint("show_editor", &self.settings.custom_keybindings) {
-            hint if hint.is_empty() => "Close".to_string(),
-            hint => format!("Close ({hint})"),
+            hint if hint.is_empty() => crate::i18n::tr("Close").to_string(),
+            hint => format!("{} ({hint})", crate::i18n::tr("Close")),
         };
         div()
             .flex_shrink_0()
@@ -188,7 +188,7 @@ impl Workspace {
                     .px(px(layout::SPACE_SM))
                     .border_1()
                     .border_color(t.border)
-                    .tooltip("Change engine")
+                    .tooltip(crate::i18n::tr("Change engine"))
                     .child(
                         div()
                             .flex()
@@ -308,8 +308,8 @@ impl Workspace {
                 if form.engine.resolves_srv() {
                     connection.push(
                         ui::option_row(
-                            "SRV host",
-                            Some("The host is a DNS name whose records list the servers (mongodb+srv).".into()),
+                            crate::i18n::tr("SRV host"),
+                            Some(crate::i18n::tr("The host is a DNS name whose records list the servers (mongodb+srv).").into()),
                             ui::switch("srv-host", form.srv, t).on_click(cx.listener(
                                 |workspace, _, window, cx| {
                                     if let Some(form) = &mut workspace.form {
@@ -439,10 +439,9 @@ impl Workspace {
                 );
                 connection.push(
                     ui::option_row(
-                        "SQL dialect",
+                        crate::i18n::tr("SQL dialect"),
                         Some(
-                            "How DBDelve writes SQL for this connection: quoting, paging and the \
-                             Read-only hold."
+                            crate::i18n::tr("How DBDelve writes SQL for this connection: quoting, paging and the Read-only hold.")
                                 .into(),
                         ),
                         self.dialect_dropdown(cx),
@@ -458,7 +457,7 @@ impl Workspace {
         if fields == Fields::Server {
             security.push(
                 ui::option_row(
-                    "Encryption",
+                    crate::i18n::tr("Encryption"),
                     // Five words do not say which ones check who answered,
                     // and that is the whole difference between them.
                     Some(form.encryption_explanation(cx).into()),
@@ -497,15 +496,17 @@ impl Workspace {
             // read as this machine's view of the network.
             let socket = form.target().reaches_socket_over_ssh();
             let hint = if socket {
-                "Host and port are as the SSH host sees them: localhost is the SSH host \
-                 itself. A Host such as /var/run/postgresql is its Unix socket directory; \
-                 Run as is the OS user sudo opens the socket as, for peer authentication."
+                crate::i18n::tr(
+                    "Host and port are as the SSH host sees them: localhost is the SSH host itself. A Host such as /var/run/postgresql is its Unix socket directory; Run as is the OS user sudo opens the socket as, for peer authentication.",
+                )
             } else {
-                "Host and port are as the SSH host sees them: localhost is the SSH host itself."
+                crate::i18n::tr(
+                    "Host and port are as the SSH host sees them: localhost is the SSH host itself.",
+                )
             };
             security.push(
                 ui::option_row(
-                    "SSH tunnel",
+                    crate::i18n::tr("SSH tunnel"),
                     Some(hint.into()),
                     ui::switch("ssh-tunnel", form.ssh, t)
                         .on_click(cx.listener(Self::toggle_ssh_tunnel)),
@@ -541,7 +542,7 @@ impl Workspace {
                 if socket {
                     rows.push(nested(
                         "ssh-run-as",
-                        "Run as",
+                        crate::i18n::tr("Run as"),
                         &form.ssh_run_as,
                         bare(&form.ssh_run_as),
                     ));
@@ -571,8 +572,13 @@ impl Workspace {
                     }))
             });
             behaviour.push(
-                ui::option_row("Access", None, ui::segmented(t).children(access), t)
-                    .into_any_element(),
+                ui::option_row(
+                    crate::i18n::tr("Access"),
+                    None,
+                    ui::segmented(t).children(access),
+                    t,
+                )
+                .into_any_element(),
             );
         }
         // The colour only ever labels a connection, so nothing here can make
@@ -592,7 +598,7 @@ impl Workspace {
             });
         behaviour.push(
             ui::option_row(
-                "Color",
+                crate::i18n::tr("Color"),
                 None,
                 div()
                     .flex()
@@ -603,13 +609,20 @@ impl Workspace {
             )
             .into_any_element(),
         );
-        behaviour
-            .push(ui::option_row("Project", None, self.project_dropdown(cx), t).into_any_element());
+        behaviour.push(
+            ui::option_row(
+                crate::i18n::tr("Project"),
+                None,
+                self.project_dropdown(cx),
+                t,
+            )
+            .into_any_element(),
+        );
         // Every engine can stop a statement, and this is the only place a
         // profile has to say for how long.
         behaviour.push(
             ui::option_row(
-                "Statement timeout",
+                crate::i18n::tr("Statement timeout"),
                 None,
                 seconds_field(&form.statement_timeout, t),
                 t,
@@ -635,11 +648,11 @@ impl Workspace {
             .gap(px(layout::FORM_SECTION_GAP))
             .px(px(layout::FORM_PADDING))
             .pb(px(layout::FORM_PADDING))
-            .child(section("Connection", connection))
+            .child(section(crate::i18n::tr("Connection"), connection))
             .when(!security.is_empty(), |body| {
-                body.child(section("Security", security))
+                body.child(section(crate::i18n::tr("Security"), security))
             })
-            .child(section("Behaviour", behaviour))
+            .child(section(crate::i18n::tr("Behaviour"), behaviour))
     }
 
     /// Test and what it last said, then the way out and the way in.
@@ -651,9 +664,9 @@ impl Workspace {
             form.test.as_ref(),
         );
         let commit = if form.editing.is_some() {
-            "Save"
+            crate::i18n::tr("Save")
         } else {
-            "Connect"
+            crate::i18n::tr("Connect")
         };
         div()
             .flex_shrink_0()
@@ -665,10 +678,16 @@ impl Workspace {
             .border_t_1()
             .border_color(t.border)
             .child(
-                button("test-connection", "Test", Tone::Quiet, Control::Standard, t)
-                    .border_1()
-                    .border_color(t.border)
-                    .on_click(cx.listener(Self::test_connection)),
+                button(
+                    "test-connection",
+                    crate::i18n::tr("Test"),
+                    Tone::Quiet,
+                    Control::Standard,
+                    t,
+                )
+                .border_1()
+                .border_color(t.border)
+                .on_click(cx.listener(Self::test_connection)),
             )
             .child(
                 div()
@@ -698,8 +717,14 @@ impl Workspace {
                     })),
             )
             .child(
-                button("cancel", "Cancel", Tone::Quiet, Control::Standard, t)
-                    .on_click(cx.listener(|workspace, _, _, cx| workspace.close_form(cx))),
+                button(
+                    "cancel",
+                    crate::i18n::tr("Cancel"),
+                    Tone::Quiet,
+                    Control::Standard,
+                    t,
+                )
+                .on_click(cx.listener(|workspace, _, _, cx| workspace.close_form(cx))),
             )
             .child(
                 ui::accent_button("connect", commit, t, cx)
@@ -759,20 +784,40 @@ impl Workspace {
             ..form.target()
         };
         let built_in = engine.has_built_in_driver().then(|| {
-            let more = match through_plugin.edits_rows() {
-                true => "imports rows and copies DDL",
-                false => "can edit rows",
-            };
-            format!(
-                "DBDelve also has a built-in {} driver, which {more}.",
-                engine.label()
-            )
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    let more = match through_plugin.edits_rows() {
+                        true => "可导入行并复制 DDL",
+                        false => "可编辑行",
+                    };
+                    format!("DBDelve 还有内置的 {} 驱动，它{}。", engine.label(), more)
+                }
+                _ => {
+                    let more = match through_plugin.edits_rows() {
+                        true => "imports rows and copies DDL",
+                        false => "can edit rows",
+                    };
+                    format!(
+                        "DBDelve also has a built-in {} driver, which {more}.",
+                        engine.label()
+                    )
+                }
+            }
             .into()
         });
         let take = engine.speaks_through_plugins().then(|| {
             button(
                 "use-dialect",
-                format!("Use {}'s SQL", engine.label()),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("改用 {} 的 SQL", engine.label())
+                    }
+                    _ => format!("Use {}'s SQL", engine.label()),
+                },
                 Tone::Quiet,
                 Control::Standard,
                 t,
@@ -1206,8 +1251,10 @@ impl Workspace {
             pending.project.clone(),
             groups,
             move |project| match project {
-                None => "No project".into(),
-                Some(name) if new.contains(project) => format!("{name} (new project)").into(),
+                None => crate::i18n::tr("No project").into(),
+                Some(name) if new.contains(project) => {
+                    format!("{name} ({})", crate::i18n::tr("new project")).into()
+                }
                 Some(name) => name.clone().into(),
             },
             move |project| {
@@ -1222,10 +1269,17 @@ impl Workspace {
             cx,
         );
         let count = pending.fresh;
-        let heading = format!(
-            "Import {count} connection{} from {source}",
-            if count == 1 { "" } else { "s" }
-        );
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let heading = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("从 {source} 导入 {count} 条连接")
+            }
+            _ => format!(
+                "Import {count} connection{} from {source}",
+                if count == 1 { "" } else { "s" }
+            ),
+        };
 
         Some(
             div()
@@ -1242,12 +1296,12 @@ impl Workspace {
                             div()
                                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                                 .text_color(t.text_muted)
-                                .child("Choose the project they join."),
+                                .child(crate::i18n::tr("Choose the project they join.")),
                         )
                         .child(self.choice(
                             "import-choice",
                             2,
-                            self.labelled_field("Project", picker, cx),
+                            self.labelled_field(crate::i18n::tr("Project"), picker, cx),
                             t,
                         ))
                         .child(
@@ -1261,7 +1315,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "cancel-import",
-                                            "Cancel",
+                                            crate::i18n::tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -1281,7 +1335,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "confirm-import",
-                                            "Import",
+                                            crate::i18n::tr("Import"),
                                             Tone::Primary,
                                             Control::Standard,
                                             t,
@@ -1315,7 +1369,7 @@ impl Workspace {
                     .text_size(px(layout::chrome(layout::TEXT_SM)))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(theme(cx).text_muted)
-                    .child(label),
+                    .child(crate::i18n::tr(label)),
             )
             .child(control)
     }
@@ -1326,9 +1380,9 @@ impl Workspace {
         let popup = self.reference_popup.as_ref()?;
         let at = popup.at?;
         let rows: Vec<AnyElement> = match &popup.choices {
-            None => vec![note(t, "Checking…")],
+            None => vec![note(t, crate::i18n::tr("Checking…"))],
             Some(choices) if choices.is_empty() => {
-                vec![note(t, "No rows reference this key.")]
+                vec![note(t, crate::i18n::tr("No rows reference this key."))]
             }
             Some(choices) => choices
                 .iter()
@@ -1340,11 +1394,10 @@ impl Workspace {
                             .py(px(layout::SPACE_XS))
                             .text_size(px(layout::chrome(layout::TEXT_SM)))
                             .child(div().text_color(t.text_muted).child(label.clone()))
-                            .child(
-                                div()
-                                    .text_color(t.danger)
-                                    .child(format!("Could not check: {message}")),
-                            )
+                            .child(div().text_color(t.danger).child(format!(
+                                "{}{message}",
+                                crate::i18n::tr("Could not check: ")
+                            )))
                             .into_any_element();
                     }
                     div()
@@ -1416,7 +1469,7 @@ impl Workspace {
                 .justify_center()
                 .child(
                     dialog(t)
-                        .child(section_label(t, "Close tab"))
+                        .child(section_label(t, crate::i18n::tr("Close tab")))
                         .child(
                             div()
                                 .text_size(px(layout::chrome(layout::TEXT_SM)))
@@ -1424,10 +1477,9 @@ impl Workspace {
                                 // The edits are held against the fetched rows
                                 // and never written to them, so closing the
                                 // tab is the moment they stop existing.
-                                .child(
-                                    "This tab has cell edits that have not been applied. \
-                                     Closing it discards them.",
-                                ),
+                                .child(crate::i18n::tr(
+                                    "This tab has cell edits that have not been applied. Closing it discards them.",
+                                )),
                         )
                         .child(
                             div()
@@ -1440,7 +1492,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "cancel-discard-close",
-                                            "Cancel",
+                                            crate::i18n::tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -1461,7 +1513,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "confirm-discard-close",
-                                            "Discard",
+                                            crate::i18n::tr("Discard"),
                                             Tone::Danger,
                                             Control::Standard,
                                             t,
@@ -1491,24 +1543,42 @@ impl Workspace {
         let t = popup_theme(cx);
         let session = &self.profile()?.session;
         let deleting = session.pending_delete.clone()?;
+        let tr = crate::i18n::tr;
         let (heading, question) = match &deleting {
-            PendingDelete::Query(name) if session.tab_holding(name).is_some() => (
-                "Delete query",
-                format!("Delete {name}? Its tab is closed too. This cannot be undone."),
-            ),
-            PendingDelete::Query(name) => (
-                "Delete query",
-                format!("Delete {name}? This cannot be undone."),
-            ),
-            PendingDelete::Folder(name, held) => (
-                "Delete folder",
-                format!(
-                    "Delete {name}? Only the folder goes: the {held} {} in it {} listed \
-                     everywhere else.",
-                    if *held == 1 { "item" } else { "items" },
-                    if *held == 1 { "stays" } else { "stay" },
-                ),
-            ),
+            PendingDelete::Query(name) if session.tab_holding(name).is_some() => {
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                let question = match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("删除 {name}？它的标签页也会一并关闭。此操作无法撤销。")
+                    }
+                    _ => format!("Delete {name}? Its tab is closed too. This cannot be undone."),
+                };
+                (tr("Delete query"), question)
+            }
+            PendingDelete::Query(name) => {
+                let question = match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("删除 {name}？此操作无法撤销。")
+                    }
+                    _ => format!("Delete {name}? This cannot be undone."),
+                };
+                (tr("Delete query"), question)
+            }
+            PendingDelete::Folder(name, held) => {
+                let question = match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => format!(
+                        "删除 {name}？只删除文件夹本身：其中的 {held} 项在其他地方仍会列出。"
+                    ),
+                    _ => format!(
+                        "Delete {name}? Only the folder goes: the {held} {} in it {} listed \
+                         everywhere else.",
+                        if *held == 1 { "item" } else { "items" },
+                        if *held == 1 { "stays" } else { "stay" },
+                    ),
+                };
+                (tr("Delete folder"), question)
+            }
         };
         let cancel_workspace = cx.entity().downgrade();
         let delete_workspace = cancel_workspace.clone();
@@ -1541,7 +1611,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "cancel-delete-query",
-                                            "Cancel",
+                                            tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -1562,7 +1632,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "confirm-delete-query",
-                                            "Delete",
+                                            tr("Delete"),
                                             Tone::Danger,
                                             Control::Standard,
                                             t,
@@ -1611,9 +1681,10 @@ impl Workspace {
         let code = fonts(cx).editor.clone();
         let dont_ask = pending.dont_ask;
 
+        let tr = crate::i18n::tr;
         let (title, message, confirm, tone) = match stop {
             Stop::Upgrade(needed) => (
-                "Mode",
+                tr("Mode"),
                 // `Destructive::Unreadable` only reaches `Upgrade` where the
                 // server's read-only setting cannot be relied on to stop a
                 // write dbdelve cannot parse (`Engine::unreadable_reason`), so
@@ -1637,24 +1708,30 @@ impl Workspace {
                     )
                 },
                 if sql.is_some() {
-                    format!("Switch to {} and run", needed.label())
+                    format!("{} {} {}", tr("Switch to"), needed.label(), tr("and run"))
                 } else {
-                    format!("Switch to {}", needed.label())
+                    format!("{} {}", tr("Switch to"), needed.label())
                 },
                 Tone::Primary,
             ),
             Stop::Confirm(kind) => (
-                "Confirm",
-                format!("This is a {}. It cannot be undone.", kind.label()),
-                "Run".to_string(),
+                tr("Confirm"),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("这是一条 {}，无法撤销。", kind.label())
+                    }
+                    _ => format!("This is a {}. It cannot be undone.", kind.label()),
+                },
+                tr("Run").to_string(),
                 Tone::Danger,
             ),
             Stop::RunOnce => (
-                "Unreadable statement",
-                "dbdelve can't parse this, so it can't tell what it does or whether \
-                 this connection's mode covers it."
+                tr("Unreadable statement"),
+                tr("dbdelve can't parse this, so it can't tell what it does or whether this connection's mode covers it.")
                     .to_string(),
-                "Run once".to_string(),
+                tr("Run once").to_string(),
                 Tone::Danger,
             ),
         };
@@ -1708,10 +1785,15 @@ impl Workspace {
                                     Checkbox::new("dont-ask-again")
                                         .text_size(px(layout::chrome(layout::TEXT_SM)))
                                         .font_weight(FontWeight::BOLD)
-                                        .label(format!(
-                                            "Don't ask again for {} on {name}",
-                                            kind.label()
-                                        ))
+                                        .label(match crate::i18n::language() {
+                                            crate::i18n::Language::SimplifiedChinese => {
+                                                format!("在 {name} 上不再询问{}", kind.label())
+                                            }
+                                            _ => format!(
+                                                "Don't ask again for {} on {name}",
+                                                kind.label()
+                                            ),
+                                        })
                                         .checked(dont_ask)
                                         .on_click(move |_, _, cx| {
                                             _ = tick.update(cx, |workspace, cx| {
@@ -1734,7 +1816,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "cancel-pending-run",
-                                            "Cancel",
+                                            tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -1780,6 +1862,7 @@ impl Workspace {
     /// rest waits here until the user says whether it still runs.
     pub(crate) fn render_queue_failure(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let t = popup_theme(cx);
+        let tr = crate::i18n::tr;
         let profile = self.profile()?;
         let Tab::Query(id) = profile.session.queue_failure? else {
             return None;
@@ -1792,17 +1875,28 @@ impl Workspace {
         // The buffer may have been typed in since the run started, so this
         // is the line the statement ran from, in the text it ran from.
         let line = queue.sql.get(..failed.start)?.matches('\n').count() + 1;
-        let message = format!(
-            "Statement {} of the selection, at line {line}, {}, failed: {} {} {} not run.",
-            queue.done.len(),
-            crate::session::query_label(&failed.sql),
-            error.message,
-            queue.remaining.len(),
-            match queue.remaining.len() {
-                1 => "statement after it has",
-                _ => "statements after it have",
-            },
-        );
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let message = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => format!(
+                "所选语句的第 {} 条（第 {line} 行，{label}）失败：{error}。其后的 {remaining} 条语句未运行。",
+                queue.done.len(),
+                label = crate::session::query_label(&failed.sql),
+                error = error.message,
+                remaining = queue.remaining.len(),
+            ),
+            _ => format!(
+                "Statement {} of the selection, at line {line}, {}, failed: {} {} {} not run.",
+                queue.done.len(),
+                crate::session::query_label(&failed.sql),
+                error.message,
+                queue.remaining.len(),
+                match queue.remaining.len() {
+                    1 => "statement after it has",
+                    _ => "statements after it have",
+                },
+            ),
+        };
 
         let stop = cx.entity().downgrade();
         let carry_on = stop.clone();
@@ -1817,7 +1911,7 @@ impl Workspace {
                 .justify_center()
                 .child(
                     dialog(t)
-                        .child(section_label(t, "Run stopped"))
+                        .child(section_label(t, tr("Run stopped")))
                         .child(
                             div()
                                 .id("queue-failure-message")
@@ -1831,11 +1925,9 @@ impl Workspace {
                             div()
                                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                                 .text_color(t.text_muted)
-                                .child(
-                                    "Stop leaves the results so far on screen and sends none of \
-                                     the rest. Continue sends the statement after the one that \
-                                     failed.",
-                                ),
+                                .child(tr(
+                                    "Stop leaves the results so far on screen and sends none of the rest. Continue sends the statement after the one that failed.",
+                                )),
                         )
                         .child(
                             div()
@@ -1848,7 +1940,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "stop-queue",
-                                            "Stop",
+                                            tr("Stop"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -1869,7 +1961,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "continue-queue",
-                                            "Continue",
+                                            tr("Continue"),
                                             Tone::Primary,
                                             Control::Standard,
                                             t,
@@ -1894,6 +1986,7 @@ impl Workspace {
     /// which may no longer be what the database holds.
     pub(crate) fn render_stale_edit(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let t = popup_theme(cx);
+        let tr = crate::i18n::tr;
         let profile = self.profile()?;
         let stale = profile.session.stale_edit.as_ref()?;
         let dont_ask = stale.dont_ask;
@@ -1938,8 +2031,8 @@ impl Workspace {
                         .child(section_label(
                             t,
                             match editing {
-                                true => "Edit rows restored from your last session?",
-                                false => "Refresh with this query?",
+                                true => tr("Edit rows restored from your last session?"),
+                                false => tr("Refresh with this query?"),
                             },
                         ))
                         // From the status bar's Refresh, the statement alone:
@@ -1948,13 +2041,21 @@ impl Workspace {
                             div()
                                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                                 .text_color(t.text_muted)
-                                .child(format!(
-                                    "These rows were fetched {age} ago, before dbdelve was \
-                                     last closed, and were restored from that session rather \
-                                     than read again. Anything changed in the database since \
-                                     isn't shown here, and an edit overwrites whatever the \
-                                     cell holds now."
-                                ))
+                                // Chinese and English order the sentence
+                                // differently, so the two wordings are spelled
+                                // out rather than keyed in parts.
+                                .child(match crate::i18n::language() {
+                                    crate::i18n::Language::SimplifiedChinese => format!(
+                                        "这些行是 {age} 前取回的——在上次关闭 dbdelve 之前，是从那个会话恢复的，而不是重新读取。此后数据库里的变化不会显示在这里，而一次编辑会覆盖单元格现在保存的值。"
+                                    ),
+                                    _ => format!(
+                                        "These rows were fetched {age} ago, before dbdelve was \
+                                         last closed, and were restored from that session rather \
+                                         than read again. Anything changed in the database since \
+                                         isn't shown here, and an edit overwrites whatever the \
+                                         cell holds now."
+                                    ),
+                                })
                         }))
                         .children(refresh_sql.map(|sql| {
                             div()
@@ -1965,7 +2066,7 @@ impl Workspace {
                                     div()
                                         .text_size(px(layout::chrome(layout::TEXT_SM)))
                                         .text_color(t.text_muted)
-                                        .child("Refresh runs:")
+                                        .child(tr("Refresh runs:"))
                                 }))
                                 .child(
                                     div()
@@ -1988,7 +2089,7 @@ impl Workspace {
                                 Checkbox::new("dont-ask-stale")
                                     .text_size(px(layout::chrome(layout::TEXT_SM)))
                                     .font_weight(FontWeight::BOLD)
-                                    .label("Don't ask again for this connection")
+                                    .label(tr("Don't ask again for this connection"))
                                     .checked(dont_ask)
                                     .on_click(move |_, _, cx| {
                                         _ = tick.update(cx, |workspace, cx| {
@@ -2009,7 +2110,7 @@ impl Workspace {
                                         if editing { 2 } else { 1 },
                                         button(
                                             "cancel-stale-edit",
-                                            "Cancel",
+                                            tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -2030,7 +2131,7 @@ impl Workspace {
                                         usize::from(editing),
                                         button(
                                             "refresh-stale-edit",
-                                            "Refresh",
+                                            tr("Refresh"),
                                             match editing {
                                                 true => Tone::Quiet,
                                                 false => Tone::Primary,
@@ -2054,7 +2155,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "approve-stale-edit",
-                                            "Edit anyway",
+                                            tr("Edit anyway"),
                                             Tone::Primary,
                                             Control::Standard,
                                             t,
@@ -2086,6 +2187,7 @@ impl Workspace {
     /// only remaining copy of what was attempted.
     pub(crate) fn render_apply_review(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let t = popup_theme(cx);
+        let tr = crate::i18n::tr;
         let code = fonts(cx).editor.clone();
         let profile = self.profile()?;
         let review = profile.session.apply_review.as_ref()?;
@@ -2121,7 +2223,7 @@ impl Workspace {
                 .justify_center()
                 .child(
                     dialog(t)
-                        .child(section_label(t, review.title))
+                        .child(section_label(t, crate::i18n::tr(review.title)))
                         .child(
                             div()
                                 .id("apply-review-sql")
@@ -2164,7 +2266,7 @@ impl Workspace {
                                         1,
                                         button(
                                             "cancel-apply",
-                                            "Cancel",
+                                            tr("Cancel"),
                                             Tone::Quiet,
                                             Control::Standard,
                                             t,
@@ -2189,7 +2291,7 @@ impl Workspace {
                                         0,
                                         button(
                                             "run-apply",
-                                            "Run",
+                                            tr("Run"),
                                             if running { Tone::Quiet } else { Tone::Primary },
                                             Control::Standard,
                                             t,
@@ -2220,7 +2322,7 @@ impl Workspace {
         let active_name = self
             .profile()
             .map(|profile| profile.name.clone())
-            .unwrap_or_else(|| "Connections".into());
+            .unwrap_or_else(|| crate::i18n::tr("Connections").into());
         let active_color = self.profile().and_then(|profile| profile.color);
         // The logo keeps its brand here, never the connection's colour: the
         // band or pill behind it is already wearing that colour, and the logo
@@ -2373,7 +2475,7 @@ impl Workspace {
                     Control::Inline,
                     t,
                 )
-                .tooltip("Rename project")
+                .tooltip(crate::i18n::tr("Rename project"))
                 .on_click(move |_, window, cx| {
                     cx.stop_propagation();
                     _ = rename_workspace.update(cx, |workspace, cx| {
@@ -2391,13 +2493,13 @@ impl Workspace {
                 )
                 .when(pending, |armed| {
                     armed.w_auto().px(px(layout::SPACE_XS)).child(button_label(
-                        "Delete?",
+                        crate::i18n::tr("Delete?"),
                         Tone::Danger,
                         Control::Inline,
                         t,
                     ))
                 })
-                .tooltip("Delete project (its connections are kept)")
+                .tooltip(crate::i18n::tr("Delete project (its connections are kept)"))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();
                     _ = workspace.update(cx, |workspace, cx| {
@@ -2422,8 +2524,8 @@ impl Workspace {
         }
         let hint = ui::chord_hint("refresh_connection", &self.settings.custom_keybindings);
         let tooltip = match hint.is_empty() {
-            true => "Refresh schema".to_string(),
-            false => format!("Refresh schema  {hint}"),
+            true => crate::i18n::tr("Refresh schema").to_string(),
+            false => format!("{}  {hint}", crate::i18n::tr("Refresh schema")),
         };
         icon_button(
             "refresh-schema",
@@ -2469,11 +2571,15 @@ impl Workspace {
             )
         });
         let message = match &profile.catalog {
-            CatalogState::Loading => Some(("Loading database objects…".to_string(), t.text_muted)),
+            CatalogState::Loading => Some((
+                crate::i18n::tr("Loading database objects…").to_string(),
+                t.text_muted,
+            )),
             CatalogState::Failed(message) => Some((message.clone(), t.danger)),
-            CatalogState::Loaded(catalog, _) if catalog.schemas.is_empty() => {
-                Some(("No database objects found.".to_string(), t.text_muted))
-            }
+            CatalogState::Loaded(catalog, _) if catalog.schemas.is_empty() => Some((
+                crate::i18n::tr("No database objects found.").to_string(),
+                t.text_muted,
+            )),
             CatalogState::Loaded(..) => None,
         };
         let lists_schemas = matches!(
@@ -2788,7 +2894,7 @@ impl Workspace {
                 }
                 if id.as_ref() == PINNED_GROUP {
                     let workspace = menu_workspace.clone();
-                    return menu.item(PopupMenuItem::new("New Folder…").on_click(
+                    return menu.item(PopupMenuItem::new(crate::i18n::tr("New Folder…")).on_click(
                         move |_, window, cx| {
                             _ = workspace.update(cx, |workspace, cx| {
                                 workspace.new_folder(None, window, cx);
@@ -2819,7 +2925,7 @@ impl Workspace {
                     let workspace = menu_workspace.clone();
                     let schema = entry.item().label.to_string();
                     return menu.item(
-                        PopupMenuItem::new("Set as Active Schema")
+                        PopupMenuItem::new(crate::i18n::tr("Set as Active Schema"))
                             .checked(menu_schema.as_ref() == Some(&entry.item().label))
                             .on_click(move |_, _, cx| {
                                 let schema = schema.clone();
@@ -2902,19 +3008,21 @@ impl Workspace {
                     }
                 });
                 let mut menu = menu
-                    .item(open("Open Data", false))
-                    .item(open("Open Structure", true));
+                    .item(open(crate::i18n::tr("Open Data"), false))
+                    .item(open(crate::i18n::tr("Open Structure"), true));
                 if target.takes_imports(kind) {
-                    menu = menu.item(PopupMenuItem::new("Import Rows…").on_click(
-                        move |_, window, cx| {
-                            let (schema, relation) = import_names.clone();
-                            _ = import_workspace.update(cx, |workspace, cx| {
-                                workspace.import_rows_into(schema, relation, window, cx);
-                            });
-                        },
-                    ));
+                    menu = menu.item(
+                        PopupMenuItem::new(crate::i18n::tr("Import Rows…")).on_click(
+                            move |_, window, cx| {
+                                let (schema, relation) = import_names.clone();
+                                _ = import_workspace.update(cx, |workspace, cx| {
+                                    workspace.import_rows_into(schema, relation, window, cx);
+                                });
+                            },
+                        ),
+                    );
                 }
-                menu = menu.item(PopupMenuItem::submenu("Export", exports));
+                menu = menu.item(PopupMenuItem::submenu(crate::i18n::tr("Export"), exports));
                 let menu = relation_copies(target, &schema, &relation, kind)
                     .into_iter()
                     .fold(menu, |menu, group| {
@@ -3006,13 +3114,13 @@ impl Workspace {
             true => (
                 "expand-schemas",
                 icon::EXPAND_ALL,
-                "Expand all schemas",
+                crate::i18n::tr("Expand all schemas"),
                 "expand_all_schemas",
             ),
             false => (
                 "collapse-schemas",
                 icon::COLLAPSE_ALL,
-                "Collapse all schemas",
+                crate::i18n::tr("Collapse all schemas"),
                 "collapse_all_schemas",
             ),
         };
@@ -3047,22 +3155,24 @@ fn saved_query_menu(
                 _ = workspace.update(cx, |workspace, cx| act(workspace, name.clone(), window, cx));
             })
         };
-    menu.item(action("Open", |workspace, name, window, cx| {
-        workspace.open_saved_query(name, window, cx)
-    }))
+    menu.item(action(
+        crate::i18n::tr("Open"),
+        |workspace, name, window, cx| workspace.open_saved_query(name, window, cx),
+    ))
     .item({
         let workspace = workspace.clone();
         let name = name.to_string();
-        PopupMenuItem::new("Rename…").on_click(move |_, window, cx| {
+        PopupMenuItem::new(crate::i18n::tr("Rename…")).on_click(move |_, window, cx| {
             _ = workspace.update(cx, |workspace, cx| {
                 workspace.start_query_rename(name.clone(), row.clone(), window, cx)
             });
         })
     })
     .separator()
-    .item(action("Delete…", |workspace, name, _, cx| {
-        workspace.ask_delete_saved_query(name, cx)
-    }))
+    .item(action(
+        crate::i18n::tr("Delete…"),
+        |workspace, name, _, cx| workspace.ask_delete_saved_query(name, cx),
+    ))
 }
 
 /// What a folder's row offers.
@@ -3076,7 +3186,7 @@ fn folder_menu(
     let (rename, name) = ((workspace.clone(), name.to_string()), name.to_string());
     let delete = (workspace.clone(), name.clone());
     menu.item(
-        PopupMenuItem::new("Rename…").on_click(move |_, window, cx| {
+        PopupMenuItem::new(crate::i18n::tr("Rename…")).on_click(move |_, window, cx| {
             let (workspace, name) = &rename;
             _ = workspace.update(cx, |workspace, cx| {
                 workspace.start_rename(name.clone(), true, row.clone(), window, cx)
@@ -3085,12 +3195,14 @@ fn folder_menu(
     )
     .item(pin_item(pinned, Pin::Folder(name), workspace))
     .separator()
-    .item(PopupMenuItem::new("Delete…").on_click(move |_, _, cx| {
-        let (workspace, name) = &delete;
-        _ = workspace.update(cx, |workspace, cx| {
-            workspace.ask_delete_folder(name.clone(), cx)
-        });
-    }))
+    .item(
+        PopupMenuItem::new(crate::i18n::tr("Delete…")).on_click(move |_, _, cx| {
+            let (workspace, name) = &delete;
+            _ = workspace.update(cx, |workspace, cx| {
+                workspace.ask_delete_folder(name.clone(), cx)
+            });
+        }),
+    )
 }
 
 /// What every object's and saved query's row offers for folders and pins,
@@ -3135,18 +3247,21 @@ fn shortcut_menu(
             true => submenu,
             false => submenu.separator(),
         };
-        submenu.item(
-            PopupMenuItem::new("New Folder…").on_click(move |_, window, cx| {
+        submenu.item(PopupMenuItem::new(crate::i18n::tr("New Folder…")).on_click(
+            move |_, window, cx| {
                 _ = submenu_workspace.update(cx, |workspace, cx| {
                     workspace.new_folder(Some(submenu_member.clone()), window, cx)
                 });
-            }),
-        )
+            },
+        ))
     });
     let pin = Pin::Member(member.clone());
     let menu = menu
         .separator()
-        .item(PopupMenuItem::submenu("Add to Folder", submenu))
+        .item(PopupMenuItem::submenu(
+            crate::i18n::tr("Add to Folder"),
+            submenu,
+        ))
         .item(pin_item(shortcuts.pinned(&pin), pin, workspace));
     match held_in {
         Some(folder) => menu.item(remove_item(folder, member, workspace)),
@@ -3158,9 +3273,9 @@ fn shortcut_menu(
 /// a shortcut made without it would open the same name in any database.
 fn unknown_database_items(menu: PopupMenu) -> PopupMenu {
     menu.separator()
-        .item(PopupMenuItem::new("Add to Folder").disabled(true))
-        .item(PopupMenuItem::new("Pin").disabled(true))
-        .label("The database is not known yet.")
+        .item(PopupMenuItem::new(crate::i18n::tr("Add to Folder")).disabled(true))
+        .item(PopupMenuItem::new(crate::i18n::tr("Pin")).disabled(true))
+        .label(crate::i18n::tr("The database is not known yet."))
 }
 
 /// All a missing member's row offers: taking it out of where it is listed.
@@ -3246,7 +3361,12 @@ fn drop_target(
 
 fn pin_item(pinned: bool, pin: Pin, workspace: &gpui::WeakEntity<Workspace>) -> PopupMenuItem {
     let workspace = workspace.clone();
-    PopupMenuItem::new(if pinned { "Unpin" } else { "Pin" }).on_click(move |_, _, cx| {
+    PopupMenuItem::new(if pinned {
+        crate::i18n::tr("Unpin")
+    } else {
+        crate::i18n::tr("Pin")
+    })
+    .on_click(move |_, _, cx| {
         _ = workspace.update(cx, |workspace, cx| workspace.toggle_pin(pin.clone(), cx));
     })
 }
@@ -3257,7 +3377,7 @@ fn remove_item(
     workspace: &gpui::WeakEntity<Workspace>,
 ) -> PopupMenuItem {
     let workspace = workspace.clone();
-    PopupMenuItem::new("Remove from Folder").on_click(move |_, _, cx| {
+    PopupMenuItem::new(crate::i18n::tr("Remove from Folder")).on_click(move |_, _, cx| {
         _ = workspace.update(cx, |workspace, cx| {
             workspace.toggle_in_folder(folder.clone(), member.clone(), cx)
         });
@@ -3448,7 +3568,9 @@ fn nested_field_row(
                 .w(px(layout::FORM_LABEL_WIDTH))
                 .pl(px(indent))
                 .text_color(t.text_muted)
-                .child(label)
+                // One translation where every field's label is drawn; the id
+                // stays English for the tests and the focus logic.
+                .child(crate::i18n::tr(label))
                 .on_click(move |_, window, cx| target.focus_handle(cx).focus(window, cx)),
         )
         .child(
@@ -3520,7 +3642,7 @@ fn browse_button(
     let input = input.clone();
     icon_button(id, icon::BROWSE, Tone::Quiet, Control::Compact, t)
         .ml(px(layout::SPACE_SM))
-        .tooltip("Choose a file")
+        .tooltip(crate::i18n::tr("Choose a file"))
         .on_click(cx.listener(move |workspace, _, window, cx| {
             workspace.browse_into(input.clone(), window, cx);
         }))
@@ -3582,14 +3704,16 @@ fn footer_status(
     }
     match (error, test) {
         (Some(error), _) => Some((Status::Failed, one_line(error))),
-        (None, Some(ConnectionTest::Running(_))) => {
-            Some((Status::Connecting, "Testing connection…".to_string()))
-        }
+        (None, Some(ConnectionTest::Running(_))) => Some((
+            Status::Connecting,
+            crate::i18n::tr("Testing connection…").to_string(),
+        )),
         (None, Some(ConnectionTest::Passed(reported))) => Some((
             Status::Connected,
-            reported
-                .as_ref()
-                .map_or_else(|| "Connection succeeded.".to_string(), Reported::sentence),
+            reported.as_ref().map_or_else(
+                || crate::i18n::tr("Connection succeeded.").to_string(),
+                Reported::sentence,
+            ),
         )),
         (None, Some(ConnectionTest::Failed(message))) => Some((Status::Failed, one_line(message))),
         (None, None) => None,

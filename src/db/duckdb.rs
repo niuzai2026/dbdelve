@@ -142,7 +142,11 @@ impl Connection {
                 row.get(0).unwrap_or_default().to_string(),
                 row.get(1).unwrap_or_default().to_string(),
             ),
-            None => return Err(plain_error("DuckDB named no current database.".into())),
+            None => {
+                return Err(plain_error(
+                    crate::i18n::tr("DuckDB named no current database.").into(),
+                ));
+            }
         };
         Ok(Self {
             interrupt: connection.interrupt_handle(),
@@ -376,7 +380,7 @@ impl Connection {
             Some(row) => required_cell(&on, row, "database_name")?.to_string(),
             None => {
                 return Err(plain_error(
-                    "Catalog query returned no database_name.".into(),
+                    crate::i18n::tr("Catalog query returned no database_name.").into(),
                 ));
             }
         };
@@ -530,7 +534,10 @@ fn lock(
     connection: &Mutex<duckdb::Connection>,
 ) -> Result<std::sync::MutexGuard<'_, duckdb::Connection>, DbError> {
     connection.lock().map_err(|_| {
-        plain_error("The connection is unavailable after an earlier internal failure.".into())
+        plain_error(
+            crate::i18n::tr("The connection is unavailable after an earlier internal failure.")
+                .into(),
+        )
     })
 }
 
@@ -632,8 +639,9 @@ fn run(connection: &duckdb::Connection, sql: &str, fetch: Fetch) -> Result<Query
                     continue;
                 }
                 cell.clear();
-                write!(cell, "{}", formatter.value(row))
-                    .map_err(|_| plain_error("A value could not be rendered as text.".into()))?;
+                write!(cell, "{}", formatter.value(row)).map_err(|_| {
+                    plain_error(crate::i18n::tr("A value could not be rendered as text.").into())
+                })?;
                 builder.push(Some(&cell));
             }
             let cells = builder.finish()?;
@@ -876,11 +884,16 @@ fn rolled_back(connection: &duckdb::Connection, sql: &str, error: DbError) -> Db
         return error;
     }
     let outcome = match connection.execute_batch("ROLLBACK") {
-        Ok(()) => "The transaction the batch opened was rolled back; nothing it wrote remains."
-            .to_string(),
+        Ok(()) => crate::i18n::tr(
+            "The transaction the batch opened was rolled back; nothing it wrote remains.",
+        )
+        .to_string(),
         Err(failure) if failure.to_string().contains(NO_TRANSACTION) => return error,
         Err(failure) => format!(
-            "The transaction the batch opened is still open: the rollback failed too. {failure}"
+            "{} {failure}",
+            crate::i18n::tr(
+                "The transaction the batch opened is still open: the rollback failed too."
+            )
         ),
     };
     DbError {

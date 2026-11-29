@@ -69,7 +69,8 @@ impl Workspace {
     ) {
         let prefill = renaming.clone().unwrap_or_default();
         let input = cx.new(|cx| {
-            let mut input = InputState::new(window, cx).placeholder("Project name");
+            let mut input =
+                InputState::new(window, cx).placeholder(crate::i18n::tr("Project name"));
             input.set_value(prefill, window, cx);
             input
         });
@@ -257,9 +258,14 @@ pub(crate) fn project_name_refusal<'a>(
     mut taken: impl Iterator<Item = &'a str>,
 ) -> Option<String> {
     if name.is_empty() {
-        Some("A project needs a name.".to_string())
+        Some(crate::i18n::tr("A project needs a name.").to_string())
     } else if Some(name) != keeping && taken.any(|other| other == name) {
-        Some(format!("A project named {name} already exists."))
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        Some(match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => format!("名为 {name} 的项目已存在。"),
+            _ => format!("A project named {name} already exists."),
+        })
     } else {
         None
     }
@@ -300,7 +306,7 @@ pub(crate) fn chosen_project(
     projects: &[store::StoredProject],
 ) -> Result<Option<String>, String> {
     match typed.map(str::trim) {
-        Some("") => Err("A project needs a name.".to_string()),
+        Some("") => Err(crate::i18n::tr("A project needs a name.").to_string()),
         Some(name) => Ok(Some(name.to_string())),
         None => Ok(picked
             .filter(|picked| projects.iter().any(|project| project.name == *picked))

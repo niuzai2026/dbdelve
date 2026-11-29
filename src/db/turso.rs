@@ -109,7 +109,10 @@ impl Connection {
 
     fn run(&self, sql: &str, fetch: Fetch) -> Result<QueryResult, DbError> {
         let _running = self.running.lock().map_err(|_| DbError {
-            message: "The connection is unavailable after an earlier internal failure.".into(),
+            message: crate::i18n::tr(
+                "The connection is unavailable after an earlier internal failure.",
+            )
+            .into(),
             position: None,
         })?;
         fetch.hold()?;
@@ -225,10 +228,15 @@ impl Connection {
             .prepare_single("ROLLBACK")
             .and_then(|mut statement| statement.execute(None));
         let outcome = match rollback {
-            Ok(_) => "The transaction the batch opened was rolled back; nothing it wrote remains."
-                .to_string(),
+            Ok(_) => crate::i18n::tr(
+                "The transaction the batch opened was rolled back; nothing it wrote remains.",
+            )
+            .to_string(),
             Err(failure) => format!(
-                "The transaction the batch opened is still open: the rollback failed too. {}",
+                "{} {}",
+                crate::i18n::tr(
+                    "The transaction the batch opened is still open: the rollback failed too."
+                ),
                 failure
             ),
         };

@@ -631,7 +631,9 @@ impl Workspace {
                 ),
             ],
             Err(why) => vec![
-                div().child("Commit as it goes").into_any_element(),
+                div()
+                    .child(crate::i18n::tr("Commit as it goes"))
+                    .into_any_element(),
                 help(t, why),
             ],
         };
@@ -911,7 +913,7 @@ fn import_mapping(
             .flex()
             .flex_col()
             .gap(px(layout::SPACE_XS))
-            .child(section_label(t, "Unmapped table columns"))
+            .child(section_label(t, crate::i18n::tr("Unmapped table columns")))
             .children(left.into_iter().map(|(i, what)| {
                 let status = match what {
                     Unmapped::UsesDefault => "uses default",
@@ -1007,8 +1009,15 @@ fn mapping_row(
                 Target::Column(k) => labels
                     .get(k)
                     .map_or_else(SharedString::default, |column| column.name.clone().into()),
-                Target::NewField => format!("New field \"{file_column}\"").into(),
-                Target::Skip => "Skip".into(),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                Target::NewField => match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("新字段 \u{201c}{file_column}\u{201d}").into()
+                    }
+                    _ => format!("New field \"{file_column}\"").into(),
+                },
+                Target::Skip => crate::i18n::tr("Skip").into(),
             },
             |_| None,
             move |workspace, choice, _, cx| {
@@ -1135,7 +1144,7 @@ fn mapping_row(
                     div()
                         .flex_shrink_0()
                         .text_color(t.text_faint)
-                        .child("Parse as"),
+                        .child(crate::i18n::tr("Parse as")),
                 )
                 .child(div().flex_1().min_w_0().child(rule_dropdown))
                 .children(format_dropdown.map(|format| div().flex_1().min_w_0().child(format)))
@@ -1226,8 +1235,8 @@ fn import_preview(editing: &Editing, cx: &mut Context<Workspace>) -> AnyElement 
                             // The query editor's menu, less what a read-only
                             // buffer cannot do.
                             .context_menu(|menu, _, _| {
-                                menu.menu("Copy", Box::new(input::Copy))
-                                    .menu("Select All", Box::new(input::SelectAll))
+                                menu.menu(crate::i18n::tr("Copy"), Box::new(input::Copy))
+                                    .menu(crate::i18n::tr("Select All"), Box::new(input::SelectAll))
                             }),
                     ),
             )
@@ -1329,7 +1338,7 @@ fn import_header(dialog: &ImportDialog, cx: &mut Context<Workspace>) -> impl Int
         .child(
             button(
                 "import-change-file",
-                "Change file…",
+                crate::i18n::tr("Change file…"),
                 Tone::Quiet,
                 Control::Standard,
                 t,
@@ -1364,16 +1373,17 @@ fn lines(text: &str) -> impl Iterator<Item = gpui::Div> + '_ {
 pub(super) fn import_blocked(dialog: &ImportDialog) -> Option<String> {
     if dialog.committed > 0 {
         return Some(
-            "Rows of this file are already in the table, and importing it again would add them \
-             twice. Change the file to import the rest."
-                .into(),
+            crate::i18n::tr(
+                "Rows of this file are already in the table, and importing it again would add them twice. Change the file to import the rest.",
+            )
+            .into(),
         );
     }
     if dialog.checking {
-        return Some("Checking the file…".into());
+        return Some(crate::i18n::tr("Checking the file…").into());
     }
     match &dialog.prepared {
-        None => Some("Checking the file…".into()),
+        None => Some(crate::i18n::tr("Checking the file…").into()),
         Some(Err(message)) => Some(message.clone()),
         Some(Ok(prepared)) => prepared
             .checked
@@ -1387,24 +1397,39 @@ pub(super) fn import_blocked(dialog: &ImportDialog) -> Option<String> {
 /// are on sits.
 fn problem_summary(problems: &[Problem], at: usize) -> String {
     let Some(problem) = problems.get(at) else {
-        return "No problems found".into();
+        return crate::i18n::tr("No problems found").into();
     };
     let count = group_thousands(problems.len() as u64);
+    // Chinese and English order the sentence differently, so the two
+    // wordings are spelled out rather than keyed in parts.
     match problem.line {
-        Some(line) if at == 0 => format!(
-            "{count} {}: first at line {}",
-            if problems.len() == 1 {
-                "problem"
-            } else {
-                "problems"
-            },
-            group_thousands(line as u64)
-        ),
-        Some(line) => format!(
-            "{count} problems: {} of {count} at line {}",
-            group_thousands(at as u64 + 1),
-            group_thousands(line as u64)
-        ),
+        Some(line) if at == 0 => match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => format!(
+                "{count} 个问题：首次出现在第 {} 行",
+                group_thousands(line as u64)
+            ),
+            _ => format!(
+                "{count} {}: first at line {}",
+                if problems.len() == 1 {
+                    "problem"
+                } else {
+                    "problems"
+                },
+                group_thousands(line as u64)
+            ),
+        },
+        Some(line) => match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => format!(
+                "{count} 个问题：第 {} 个，位于第 {} 行",
+                group_thousands(at as u64 + 1),
+                group_thousands(line as u64)
+            ),
+            _ => format!(
+                "{count} problems: {} of {count} at line {}",
+                group_thousands(at as u64 + 1),
+                group_thousands(line as u64)
+            ),
+        },
         None => problem.message.clone(),
     }
 }
@@ -1484,7 +1509,7 @@ fn import_footer(profile: &str, dialog: &ImportDialog, cx: &mut Context<Workspac
     let blocked = import_blocked(dialog);
     let import = button(
         "start-import",
-        format!("Import {}", row_readout(rows, rows)),
+        format!("{} {}", crate::i18n::tr("Import"), row_readout(rows, rows)),
         // Quiet while disabled, for `run-apply`'s reason: the library's
         // disabled fill dims nothing of a pinned label.
         if blocked.is_some() {
@@ -1518,11 +1543,11 @@ fn import_footer(profile: &str, dialog: &ImportDialog, cx: &mut Context<Workspac
                         .items_center()
                         .gap(px(layout::SPACE_SM))
                         .children(summary)
-                        .children(
-                            dialog
-                                .checking
-                                .then(|| div().text_color(t.text_faint).child("Checking…")),
-                        ),
+                        .children(dialog.checking.then(|| {
+                            div()
+                                .text_color(t.text_faint)
+                                .child(crate::i18n::tr("Checking…"))
+                        })),
                 )
                 .children(dialog.error.as_ref().map(|error| {
                     div()
@@ -1539,13 +1564,18 @@ fn import_footer(profile: &str, dialog: &ImportDialog, cx: &mut Context<Workspac
                 .flex()
                 .gap(px(layout::SPACE_SM))
                 .child(
-                    button("cancel-import", "Cancel", Tone::Quiet, Control::Standard, t).on_click(
-                        move |_, _, cx| {
-                            _ = cancel_workspace.update(cx, |workspace, cx| {
-                                workspace.close_import(cx);
-                            });
-                        },
-                    ),
+                    button(
+                        "cancel-import",
+                        crate::i18n::tr("Cancel"),
+                        Tone::Quiet,
+                        Control::Standard,
+                        t,
+                    )
+                    .on_click(move |_, _, cx| {
+                        _ = cancel_workspace.update(cx, |workspace, cx| {
+                            workspace.close_import(cx);
+                        });
+                    }),
                 )
                 .child(match blocked {
                     Some(why) => import.tooltip(why),

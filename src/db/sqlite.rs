@@ -42,7 +42,7 @@ use super::{
 pub fn path_from_url(url: &str) -> Result<String, String> {
     let path = url_path(url)?;
     if path.is_empty() {
-        return Err("Connection URL does not name a database file.".into());
+        return Err(crate::i18n::tr("Connection URL does not name a database file.").into());
     }
     Ok(path)
 }
@@ -50,10 +50,9 @@ pub fn path_from_url(url: &str) -> Result<String, String> {
 /// [`path_from_url`] less its refusal of a URL with nothing after the scheme,
 /// which DuckDB reads as a database in memory.
 pub(super) fn url_path(url: &str) -> Result<String, String> {
-    let rest = url
-        .split_once(':')
-        .map(|(_, rest)| rest)
-        .ok_or_else(|| "Connection URL does not name a database file.".to_string())?;
+    let rest = url.split_once(':').map(|(_, rest)| rest).ok_or_else(|| {
+        crate::i18n::tr("Connection URL does not name a database file.").to_string()
+    })?;
     let path = rest.strip_prefix("//").unwrap_or(rest);
     let mut decoded = percent_decoded(path)?;
     // `sqlite:///C:/a.db` is the standard spelling of a Windows path, and the
@@ -182,7 +181,10 @@ impl Connection {
         // too. Dropped at the end of this call, whichever way it leaves.
         let _deadline = self.deadline();
         let connection = self.connection.lock().map_err(|_| DbError {
-            message: "The connection is unavailable after an earlier internal failure.".into(),
+            message: crate::i18n::tr(
+                "The connection is unavailable after an earlier internal failure.",
+            )
+            .into(),
             position: None,
         })?;
         fetch.hold()?;
@@ -1131,10 +1133,15 @@ fn rolled_back(
     }
 
     let outcome = match connection.execute_batch("ROLLBACK") {
-        Ok(()) => "The transaction the batch opened was rolled back; nothing it wrote remains."
-            .to_string(),
+        Ok(()) => crate::i18n::tr(
+            "The transaction the batch opened was rolled back; nothing it wrote remains.",
+        )
+        .to_string(),
         Err(failure) => format!(
-            "The transaction the batch opened is still open: the rollback failed too. {}",
+            "{} {}",
+            crate::i18n::tr(
+                "The transaction the batch opened is still open: the rollback failed too."
+            ),
             describe(&failure)
         ),
     };

@@ -24,13 +24,13 @@ impl ClipboardFormat {
     ];
 
     pub fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Tsv => "TSV",
             Self::Csv => "CSV",
             Self::Markdown => "Markdown",
             Self::UnicodeTable => "Unicode Table",
             Self::AsciiTable => "ASCII Table",
-        }
+        })
     }
 
     /// Render clipboard text, limiting table formats to 16 MiB.
@@ -39,9 +39,9 @@ impl ClipboardFormat {
         match self {
             Self::Tsv => Ok(render(Format::Tsv, result)),
             Self::Csv => Ok(render(Format::Csv, result)),
-            _ => self
-                .table(engine, result)
-                .map_err(|_| "Table output exceeds 16 MiB. Copy as TSV/CSV or export to a file."),
+            _ => self.table(engine, result).map_err(|_| {
+                crate::i18n::tr("Table output exceeds 16 MiB. Copy as TSV/CSV or export to a file.")
+            }),
         }
     }
 

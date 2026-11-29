@@ -47,6 +47,7 @@ use crate::{
     explain::{self, LabelPart},
     explorer::ROW_LIMITS,
     filter::{Conjunction, FilterRow, Operator},
+    i18n::tr,
     icons::{icon, saved_query_icon},
     palette::Command,
     result_grid,
@@ -261,18 +262,18 @@ fn render_editor_surface(
                 // editor drew permanently greyed -- dbdelve registers neither
                 // provider, and no language server is coming.
                 .context_menu(|menu, _, cx| {
-                    menu.menu("Cut", Box::new(input::Cut))
-                        .menu("Copy", Box::new(input::Copy))
+                    menu.menu(tr("Cut"), Box::new(input::Cut))
+                        .menu(tr("Copy"), Box::new(input::Copy))
                         .menu_with_disabled(
-                            "Paste",
+                            tr("Paste"),
                             cx.read_from_clipboard().is_none(),
                             Box::new(input::Paste),
                         )
                         .separator()
-                        .menu("Select All", Box::new(input::SelectAll))
+                        .menu(tr("Select All"), Box::new(input::SelectAll))
                         .separator()
-                        .menu("Format Query", Box::new(FormatQuery))
-                        .menu("Toggle Line Comment", Box::new(ToggleComment))
+                        .menu(tr("Format Query"), Box::new(FormatQuery))
+                        .menu(tr("Toggle Line Comment"), Box::new(ToggleComment))
                 }),
         );
     let top = div()
@@ -330,7 +331,7 @@ fn render_query_surface(
             .justify_center()
             .text_size(px(layout::chrome(layout::TEXT_SM)))
             .text_color(t.text_faint)
-            .child("Open a table from the sidebar, or start a new query.")
+            .child(tr("Open a table from the sidebar, or start a new query."))
             .into_any_element();
     };
     // Scopes this tab's scroll state (plan, grid, row panel) to its own id, so
@@ -630,7 +631,7 @@ fn render_plan(
                         )
                         .into_any_element(),
                     false => icon_button("copy-plan", icon::COPY, Tone::Quiet, Control::Compact, t)
-                        .tooltip("Copy plan")
+                        .tooltip(tr("Copy plan"))
                         .on_click(cx.listener(|workspace, _, _, cx| workspace.copy_plan(cx)))
                         .into_any_element(),
                 }),
@@ -890,7 +891,7 @@ fn render_filter_bar(
                             false => filter
                                 .column
                                 .clone()
-                                .unwrap_or_else(|| "Column…".to_string()),
+                                .unwrap_or_else(|| tr("Column…").to_string()),
                         },
                         Tone::Quiet,
                         Control::Compact,
@@ -988,7 +989,7 @@ fn render_filter_bar(
                         Control::Compact,
                         t,
                     )
-                    .tooltip("Remove filter")
+                    .tooltip(tr("Remove filter"))
                     .on_click(move |_, window, cx| {
                         window.dispatch_action(Box::new(RemoveFilter { row }), cx);
                     }),
@@ -1004,11 +1005,16 @@ fn render_filter_bar(
                     })
                 }))
                 .child(
-                    button("add-filter", "Add filter", Tone::Quiet, Control::Compact, t).on_click(
-                        |_, window, cx| {
-                            window.dispatch_action(Box::new(AddFilter), cx);
-                        },
-                    ),
+                    button(
+                        "add-filter",
+                        tr("Add filter"),
+                        Tone::Quiet,
+                        Control::Compact,
+                        t,
+                    )
+                    .on_click(|_, window, cx| {
+                        window.dispatch_action(Box::new(AddFilter), cx);
+                    }),
                 )
                 .child(div().flex_1())
                 .child(controls),
@@ -1019,7 +1025,7 @@ fn render_filter_bar(
 /// `AND` or `OR`, as the two-state button it is. A dropdown of two rows is a
 /// menu to open for something a click already says.
 fn join_button(id: impl Into<gpui::ElementId>, conjunction: Conjunction, t: Theme) -> Button {
-    button(id, conjunction.as_str(), Tone::Quiet, Control::Compact, t).tooltip("AND or OR")
+    button(id, conjunction.as_str(), Tone::Quiet, Control::Compact, t).tooltip(tr("AND or OR"))
 }
 
 /// A filter bar's value box: a code editor, dressed as the small one-line
@@ -1082,15 +1088,15 @@ impl RenderOnce for FilterValue {
                     })
                     // The query editor's menu, less what a filter has no use for.
                     .context_menu(|menu, _, cx| {
-                        menu.menu("Cut", Box::new(input::Cut))
-                            .menu("Copy", Box::new(input::Copy))
+                        menu.menu(tr("Cut"), Box::new(input::Cut))
+                            .menu(tr("Copy"), Box::new(input::Copy))
                             .menu_with_disabled(
-                                "Paste",
+                                tr("Paste"),
                                 cx.read_from_clipboard().is_none(),
                                 Box::new(input::Paste),
                             )
                             .separator()
-                            .menu("Select All", Box::new(input::SelectAll))
+                            .menu(tr("Select All"), Box::new(input::SelectAll))
                     }),
             )
     }
@@ -1187,14 +1193,16 @@ fn render_new_row_panel(
         .flex_col()
         .gap(px(layout::SPACE_MD))
         .p(px(layout::SPACE_MD))
-        .child(section_label(t, "Insert"))
+        .child(section_label(t, tr("Insert")))
         // The one line that says what an empty field means, because the
         // three-way rule is invisible otherwise.
         .child(
             div()
                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                 .text_color(t.text_faint)
-                .child("A field left blank is left out, so the column keeps its default."),
+                .child(tr(
+                    "A field left blank is left out, so the column keeps its default.",
+                )),
         )
         .child(
             div()
@@ -1216,7 +1224,7 @@ fn render_new_row_panel(
                 .child(
                     button(
                         "cancel-new-row",
-                        "Cancel",
+                        tr("Cancel"),
                         Tone::Quiet,
                         Control::Standard,
                         t,
@@ -1252,8 +1260,8 @@ fn render_routine(tab: &ObjectTab, scope: &str, cx: &mut Context<Workspace>) -> 
         return div().into_any_element();
     };
     let kind = match routine.kind {
-        RoutineKind::Function => "Function",
-        RoutineKind::Procedure => "Procedure",
+        RoutineKind::Function => tr("Function"),
+        RoutineKind::Procedure => tr("Procedure"),
     };
 
     div()
@@ -1284,11 +1292,18 @@ fn render_routine(tab: &ObjectTab, scope: &str, cx: &mut Context<Workspace>) -> 
                         .text_size(px(layout::chrome(layout::TEXT_SM)))
                         .text_color(t.text_muted)
                         .child(kind)
-                        .child(format!("Language: {}", routine.language))
-                        .children(
-                            (!routine.result_type.is_empty())
-                                .then(|| div().child(format!("Returns: {}", routine.result_type))),
-                        ),
+                        .child(format!(
+                            "{} {}",
+                            crate::i18n::tr("Language"),
+                            routine.language
+                        ))
+                        .children((!routine.result_type.is_empty()).then(|| {
+                            div().child(format!(
+                                "{} {}",
+                                crate::i18n::tr("Returns"),
+                                routine.result_type
+                            ))
+                        })),
                 ),
         )
         .child(
@@ -1392,9 +1407,9 @@ fn render_results(
         // click gets, and the statement is still running, so the button goes
         // inert rather than away.
         let label = match cancelling {
-            Some(sent) if sent.elapsed() >= CANCEL_PATIENCE => "Still waiting on server…",
-            Some(_) => "Cancelling…",
-            None => "Cancel",
+            Some(sent) if sent.elapsed() >= CANCEL_PATIENCE => tr("Still waiting on server…"),
+            Some(_) => tr("Cancelling…"),
+            None => tr("Cancel"),
         };
         let timer = started.map(|started| quiet_line(clock(started.elapsed())));
         div()
@@ -1452,7 +1467,7 @@ fn render_results(
             key_hint(
                 t,
                 "secondary-enter",
-                "runs the selection or statement under the cursor",
+                tr("runs the selection or statement under the cursor"),
             )
             .into_any_element(),
         )),
@@ -1482,11 +1497,24 @@ fn render_results(
                             div().flex().child(
                                 button(
                                     "jump-to-error",
-                                    format!(
-                                        "Go to line {}, column {}",
-                                        at.line + 1,
-                                        at.character + 1
-                                    ),
+                                    // Chinese and English order the sentence
+                                    // differently, so the two wordings are
+                                    // spelled out rather than keyed in parts.
+                                    if crate::i18n::language()
+                                        == crate::i18n::Language::SimplifiedChinese
+                                    {
+                                        format!(
+                                            "跳到第 {} 行，第 {} 列",
+                                            at.line + 1,
+                                            at.character + 1
+                                        )
+                                    } else {
+                                        format!(
+                                            "Go to line {}, column {}",
+                                            at.line + 1,
+                                            at.character + 1
+                                        )
+                                    },
                                     Tone::Quiet,
                                     Control::Compact,
                                     t,
@@ -1519,8 +1547,8 @@ fn render_results(
             ..
         } if *rows == 0 && !has_rows => {
             let line = quiet_line(match rows_affected {
-                Some(rows) => format!("Query completed. Server row count: {rows}."),
-                None => "Query completed.".into(),
+                Some(rows) => format!("{}{rows}", tr("Query completed. Server row count: ")),
+                None => tr("Query completed.").into(),
             });
             let line = match import_invite {
                 None => line,
@@ -1802,7 +1830,7 @@ fn result_switcher(tab: &QueryTab, cx: &mut Context<Workspace>) -> Option<AnyEle
                 .first()
                 .map(|said| query_label(said.sql))
                 .filter(|label| !label.is_empty())
-                .unwrap_or_else(|| "Result".into());
+                .unwrap_or_else(|| tr("Result").into());
             vec![result_chip(
                 tab.id,
                 0,
@@ -1819,7 +1847,7 @@ fn result_switcher(tab: &QueryTab, cx: &mut Context<Workspace>) -> Option<AnyEle
         let id = tab.id;
         chips.push(
             switcher_chip("messages-chip", messages_shown, false, t)
-                .child("Messages")
+                .child(tr("Messages"))
                 .child(div().text_color(t.text_faint).child(compact_count(count)))
                 .on_click(cx.listener(move |workspace, _: &ClickEvent, _, cx| {
                     workspace.show_messages(Tab::Query(id), cx);
@@ -1895,10 +1923,10 @@ fn result_chip(
     let t = *theme(cx);
     let queued = matches!(state, QueryState::Idle);
     let (readout, tint) = match state {
-        QueryState::Idle => (Some("queued".to_string()), t.text_faint),
-        QueryState::Running { .. } => (Some("running".to_string()), t.text_muted),
+        QueryState::Idle => (Some(tr("queued").to_string()), t.text_faint),
+        QueryState::Running { .. } => (Some(tr("running").to_string()), t.text_muted),
         QueryState::Complete { rows, .. } => (Some(compact_count(*rows)), t.text_faint),
-        QueryState::Failed(_) => (Some("failed".to_string()), t.danger),
+        QueryState::Failed(_) => (Some(tr("failed").to_string()), t.danger),
         _ => (None, t.text_faint),
     };
     switcher_chip(("queued-result", index), selected, queued, t)
@@ -1996,8 +2024,13 @@ fn render_messages(
 /// "Paste rows with ⌘V or import a file…", each half a way in.
 fn import_invite_line(chord: &str, t: Theme, cx: &mut Context<Workspace>) -> AnyElement {
     let paste = match chord.is_empty() {
-        true => "Paste rows".to_string(),
-        false => format!("Paste rows with {chord}"),
+        true => tr("Paste rows").to_string(),
+        // Chinese spells the invitation the other way round, so the two
+        // templates are spelled out rather than keyed in parts.
+        false => match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => format!("{chord} 粘贴行"),
+            _ => format!("Paste rows with {chord}"),
+        },
     };
     div()
         .flex()
@@ -2012,11 +2045,11 @@ fn import_invite_line(chord: &str, t: Theme, cx: &mut Context<Workspace>) -> Any
                     workspace.import_rows_from_clipboard(&ImportRowsFromClipboard, window, cx)
                 })),
         )
-        .child("or")
+        .child(tr("or"))
         .child(
             button(
                 "import-file",
-                "import a file…",
+                tr("import a file…"),
                 Tone::Quiet,
                 Control::Inline,
                 t,
@@ -2063,7 +2096,7 @@ fn render_row_inspector(
                         (delegate.offers_null(col), "NULL", NewValue::Null),
                         (
                             delegate.offers_empty(col),
-                            "Empty",
+                            tr("Empty"),
                             NewValue::Value(SharedString::default()),
                         ),
                         (delegate.offers_default(col), "DEFAULT", NewValue::Default),
@@ -2114,7 +2147,7 @@ fn render_row_inspector(
                         .h(px(layout::chrome(layout::TAB_HEIGHT)))
                         .flex()
                         .items_center()
-                        .child(fold("show-row-inspector", "Show the row panel", cx)),
+                        .child(fold("show-row-inspector", tr("Show the row panel"), cx)),
                 )
                 .into_any_element(),
         );
@@ -2167,8 +2200,8 @@ fn render_row_inspector(
             t,
         )
         .tooltip(match editing {
-            true => "Done editing",
-            false => "Edit this row",
+            true => tr("Done editing"),
+            false => tr("Edit this row"),
         })
         .on_click(cx.listener(|workspace, _, _, cx| {
             workspace.toggle_row_panel_edit(cx);
@@ -2193,11 +2226,18 @@ fn render_row_inspector(
                         div()
                             .text_size(px(layout::chrome(layout::TEXT_SM)))
                             .text_color(t.text_muted)
-                            .child(format!(
-                                "Row {} of {}",
-                                group_thousands(row_ix as u64 + 1),
-                                group_thousands(rows as u64)
-                            )),
+                            .child(match crate::i18n::language() {
+                                crate::i18n::Language::SimplifiedChinese => format!(
+                                    "第 {} 行，共 {} 行",
+                                    group_thousands(row_ix as u64 + 1),
+                                    group_thousands(rows as u64)
+                                ),
+                                _ => format!(
+                                    "Row {} of {}",
+                                    group_thousands(row_ix as u64 + 1),
+                                    group_thousands(rows as u64)
+                                ),
+                            }),
                     )
                     .child(
                         div()
@@ -2205,7 +2245,7 @@ fn render_row_inspector(
                             .flex()
                             .items_center()
                             .children(edit_toggle)
-                            .child(fold("hide-row-inspector", "Hide the row panel", cx))
+                            .child(fold("hide-row-inspector", tr("Hide the row panel"), cx))
                             .child(
                                 icon_button(
                                     "close-row-inspector",
@@ -2214,7 +2254,7 @@ fn render_row_inspector(
                                     Control::Compact,
                                     t,
                                 )
-                                .tooltip("Close the row panel")
+                                .tooltip(tr("Close the row panel"))
                                 .on_click(move |_, _, cx| {
                                     table.update(cx, |table, cx| table.clear_selection(cx));
                                 }),
@@ -2260,7 +2300,7 @@ fn render_row_inspector(
                                 .p(px(layout::SPACE_SM))
                                 .text_size(px(layout::chrome(layout::TEXT_SM)))
                                 .text_color(t.text_muted)
-                                .child("No matching columns"),
+                                .child(tr("No matching columns")),
                         )
                     })
                     .children(fields.into_iter().enumerate().map(|(ix, (col_ix, field))| {
@@ -2295,7 +2335,7 @@ fn render_row_inspector(
                                         Control::Compact,
                                         t,
                                     )
-                                    .tooltip("Copy value")
+                                    .tooltip(tr("Copy value"))
                                     .on_click(cx.listener(
                                         move |workspace, _, _, cx| {
                                             workspace.copy_row_field(row_ix, col_ix, cx);
@@ -2600,8 +2640,8 @@ pub(crate) fn row_limit_menu(
             )
             .into_any_element();
     }
-    let rows_label = |rows: usize| format!("{} rows", group_thousands(rows as u64));
-    let label = limit.map_or_else(|| "No limit".to_string(), rows_label);
+    let rows_label = |rows: usize| format!("{} {}", group_thousands(rows as u64), tr("rows"));
+    let label = limit.map_or_else(|| tr("No limit").to_string(), rows_label);
     let pick = move |rows: Option<usize>| -> Box<dyn gpui::Action> {
         match target {
             LimitTarget::Query(_) => Box::new(SetQueryLimit { rows }),
@@ -2622,7 +2662,7 @@ pub(crate) fn row_limit_menu(
         )
         .dropdown_menu(move |menu, _, _| {
             let menu = menu
-                .menu_with_check("No limit", limit.is_none(), pick(None))
+                .menu_with_check(tr("No limit"), limit.is_none(), pick(None))
                 .separator();
             let custom = limit.filter(|rows| !ROW_LIMITS.contains(rows));
             ROW_LIMITS
@@ -2633,8 +2673,10 @@ pub(crate) fn row_limit_menu(
                 .separator()
                 .menu_with_check(
                     match custom {
-                        Some(rows) => format!("Custom ({})…", group_thousands(rows as u64)),
-                        None => "Custom…".to_string(),
+                        Some(rows) => {
+                            format!("{} ({}…)", tr("Custom"), group_thousands(rows as u64))
+                        }
+                        None => tr("Custom…").to_string(),
                     },
                     custom.is_some(),
                     Box::new(CustomRowLimit { target }),
@@ -2666,7 +2708,7 @@ fn render_structure(
                 div()
                     .p(px(layout::SPACE_LG))
                     .text_color(t.text_muted)
-                    .child("Loading structure…")
+                    .child(tr("Loading structure…"))
                     .into_any_element(),
             );
         }
@@ -2821,23 +2863,31 @@ pub(crate) fn render_running(
         // The rows are all in, and the statement is being stopped or drained
         // behind them: still running, but no longer fetching anything shown.
         (true, rows) if filled.is_some() => format!(
-            "{} \u{b7} {} \u{b7} finishing\u{2026}",
+            "{} \u{b7} {} \u{b7} {}",
             crate::ui::row_readout(rows, rows),
-            clock(elapsed)
+            clock(elapsed),
+            tr("finishing…")
         ),
-        (true, rows) => format!("{} fetched", crate::ui::row_readout(rows, rows)),
+        // Chinese says what was fetched first, so the two wordings are
+        // spelled out rather than keyed in parts.
+        (true, rows) => match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("已取回 {}", crate::ui::row_readout(rows, rows))
+            }
+            _ => format!("{} fetched", crate::ui::row_readout(rows, rows)),
+        },
         // A refresh keeps the rows it is replacing on screen until it lands.
-        (false, 1..) => "Refreshing".to_string(),
-        (false, 0) => "Running".to_string(),
+        (false, 1..) => tr("Refreshing").to_string(),
+        (false, 0) => tr("Running").to_string(),
     };
     // A word rather than an icon: a square or a cross beside a status line
     // reads as "close this". Once the request is out the label is the only
     // acknowledgement the click gets, and the statement is still running, so
     // the button goes inert rather than away.
     let label = match cancelling {
-        Some(sent) if sent.elapsed() >= CANCEL_PATIENCE => "Still waiting on server…",
-        Some(_) => "Cancelling…",
-        None => "Cancel",
+        Some(sent) if sent.elapsed() >= CANCEL_PATIENCE => tr("Still waiting on server…"),
+        Some(_) => tr("Cancelling…"),
+        None => tr("Cancel"),
     };
     Some(
         div()
@@ -2905,7 +2955,7 @@ pub(crate) fn render_paging(
                             Control::Compact,
                             t,
                         )
-                        .tooltip("Previous page")
+                        .tooltip(tr("Previous page"))
                         .on_click(move |_, window, cx| {
                             window.dispatch_action(Box::new(PreviousPage), cx);
                         })
@@ -2945,7 +2995,7 @@ pub(crate) fn render_paging(
                             Control::Compact,
                             t,
                         )
-                        .tooltip("Next page")
+                        .tooltip(crate::i18n::tr("Next page"))
                         .on_click(move |_, window, cx| {
                             window.dispatch_action(Box::new(NextPage), cx);
                         })
@@ -3031,10 +3081,10 @@ pub(crate) fn render_view_sorting(
                 div()
                     .text_size(px(layout::chrome(layout::TEXT_SM)))
                     .text_color(t.text_faint)
-                    .child("Sort"),
+                    .child(tr("Sort")),
             )
             .children(
-                [(false, "Server"), (true, "Client")].map(|(choice, label)| {
+                [(false, tr("Server")), (true, tr("Client"))].map(|(choice, label)| {
                     choice_chip(
                         ("view-sorting", choice as usize),
                         label,
@@ -3161,8 +3211,8 @@ fn render_tab_strip(
             let open_workspace = workspace.clone();
             let close_workspace = workspace.clone();
             let label = match index {
-                0 => "New Query".to_string(),
-                _ => format!("New Query {}", index + 1),
+                0 => tr("New Query").to_string(),
+                _ => format!("{} {}", tr("New Query"), index + 1),
             };
             chip(session.active == Tab::Query(id))
                 .id(("unsaved-query-tab", id as usize))
@@ -3184,7 +3234,7 @@ fn render_tab_strip(
                                 Control::Inline,
                                 t,
                             )
-                            .tooltip("Close tab")
+                            .tooltip(tr("Close tab"))
                             .on_click(move |_, window, cx| {
                                 // Or the chip underneath activates the tab
                                 // this just closed, in the same click.
@@ -3240,7 +3290,7 @@ fn render_tab_strip(
                                 Control::Inline,
                                 t,
                             )
-                            .tooltip("Close tab")
+                            .tooltip(tr("Close tab"))
                             .on_click(move |_, window, cx| {
                                 // Or the chip underneath activates the tab
                                 // this just closed, in the same click.
@@ -3312,7 +3362,7 @@ fn render_tab_strip(
                             Control::Inline,
                             t,
                         )
-                        .tooltip("Close tab")
+                        .tooltip(tr("Close tab"))
                         .on_click(move |_, window, cx| {
                             // Or the chip underneath activates the tab
                             // this just closed, in the same click.
@@ -3348,9 +3398,9 @@ fn render_tab_strip(
     // 100% is not information; a pane's readout appears only once its zoom
     // has somewhere to return to.
     let zoom: Vec<String> = [
-        ("Chrome", chrome_zoom, true),
-        ("Editor", editor_zoom, runnable),
-        ("Grid", grid_zoom, session.active_results().is_some()),
+        (tr("Chrome"), chrome_zoom, true),
+        (tr("Editor"), editor_zoom, runnable),
+        (tr("Grid"), grid_zoom, session.active_results().is_some()),
     ]
     .into_iter()
     .filter(|&(_, percent, shown)| shown && percent != 100)
@@ -3451,9 +3501,9 @@ fn render_query_toolbar(
                     t,
                 )
                 .tooltip(if naming_a_rename {
-                    "Rename query"
+                    tr("Rename query")
                 } else {
-                    "Save query"
+                    tr("Save query")
                 })
                 .on_click(move |_, window, cx| {
                     _ = confirm_workspace.update(cx, |workspace, cx| {
@@ -3474,14 +3524,14 @@ fn render_query_toolbar(
                 .flex()
                 .gap(px(layout::SPACE_XS))
                 .child(preview_tab(
-                    "Data",
+                    tr("Data"),
                     icon::TABLE,
                     tab.plan_shown().is_none() && !tab.messages_shown(),
                     Command::ShowPlan(false),
                     cx,
                 ))
                 .child(preview_tab(
-                    "Plan",
+                    tr("Plan"),
                     icon::PLAN,
                     tab.plan_shown().is_some(),
                     Command::ShowPlan(true),
@@ -3495,7 +3545,7 @@ fn render_query_toolbar(
     let new_row = (!session.naming)
         .then(|| session.query_insert_target(target, cx))
         .flatten()
-        .map(|(_, table, _)| insert_button("new-row", format!("Insert in {table}"), t));
+        .map(|(_, table, _)| insert_button("new-row", format!("{} {table}", tr("Insert in")), t));
 
     let named = session.open_query().is_some();
     let save_workspace = workspace.clone();
@@ -3523,7 +3573,7 @@ fn render_query_toolbar(
                 Control::Compact,
                 t,
             )
-            .tooltip("Rename query")
+            .tooltip(tr("Rename query"))
             .on_click(move |_, window, cx| {
                 _ = rename_workspace.update(cx, |workspace, cx| {
                     workspace.rename_query(window, cx);
@@ -3532,7 +3582,7 @@ fn render_query_toolbar(
         }))
         .children((!session.naming && !named).then(|| {
             icon_button("save-query", icon::SAVE, Tone::Quiet, Control::Compact, t)
-                .tooltip_with_action("Save query", &SaveQuery, None)
+                .tooltip_with_action(tr("Save query"), &SaveQuery, None)
                 .on_click(move |_, window, cx| {
                     _ = save_workspace.update(cx, |workspace, cx| {
                         workspace.save_query(&SaveQuery, window, cx);
@@ -3570,7 +3620,7 @@ fn render_query_toolbar(
                     t,
                 )
                 .tooltip_with_action(
-                    "Explain",
+                    tr("Explain"),
                     &ExplainQuery {
                         mode: ExplainMode::Plan,
                     },
@@ -3596,7 +3646,7 @@ fn render_query_toolbar(
             // what the surface is for, and the fill is the only hierarchy
             // available without spending a colour on it.
             icon_button("run-query", icon::RUN, Tone::Primary, Control::Compact, t)
-                .tooltip_with_action("Run", &RunQuery, None)
+                .tooltip_with_action(tr("Run"), &RunQuery, None)
                 .on_click(move |_, window, cx| {
                     _ = run_workspace.update(cx, |workspace, cx| {
                         workspace.run_query(&RunQuery, window, cx);
@@ -3625,21 +3675,21 @@ fn relation_controls(
                 .flex()
                 .gap(px(layout::SPACE_XS))
                 .child(preview_tab(
-                    "Data",
+                    tr("Data"),
                     icon::TABLE,
                     !structure,
                     Command::ShowStructure(false),
                     cx,
                 ))
                 .child(preview_tab(
-                    "Structure",
+                    tr("Structure"),
                     icon::STRUCTURE,
                     structure,
                     Command::ShowStructure(true),
                     cx,
                 )),
         )
-        .children(takes_inserts.then(|| insert_button("new-row", "Insert".into(), t)))
+        .children(takes_inserts.then(|| insert_button("new-row", tr("Insert").to_string(), t)))
 }
 
 /// Insert reads as an action, not a third view beside Data and Plan: a plus

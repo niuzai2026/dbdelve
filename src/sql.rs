@@ -2398,11 +2398,11 @@ impl Mode {
     }
 
     pub(crate) fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Mode::ReadOnly => "Read-only",
             Mode::ReadWrite => "Read-write",
             Mode::Full => "Full",
-        }
+        })
     }
 
     /// How a mode is written to `profiles.toml`: a name rather than a number,
@@ -2444,7 +2444,7 @@ impl Destructive {
 
     /// How the confirmation and the picker name a kind.
     pub(crate) fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Destructive::Drop => "DROP",
             Destructive::Truncate => "TRUNCATE",
             Destructive::UnfilteredDelete => "DELETE without WHERE",
@@ -2454,7 +2454,7 @@ impl Destructive {
             // Confirm, `suppressible` keeps it out of `confirmed` going in, and
             // `from_slug` keeps it out coming back off disk.
             Destructive::Unreadable => unreachable!("an unreadable statement is never named"),
-        }
+        })
     }
 
     /// How a silenced kind is written to `profiles.toml`.

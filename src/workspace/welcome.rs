@@ -89,10 +89,12 @@ pub(crate) enum Row {
 impl Row {
     fn label(self) -> String {
         match self {
-            Row::NewProject => "New project".into(),
-            Row::Import(source) => format!("Import from {}", source.label()),
-            Row::Theme => "Theme".into(),
-            Row::Settings => "Settings".into(),
+            Row::NewProject => crate::i18n::tr("New project").into(),
+            Row::Import(source) => {
+                format!("{} {}", crate::i18n::tr("Import from"), source.label())
+            }
+            Row::Theme => crate::i18n::tr("Theme").into(),
+            Row::Settings => crate::i18n::tr("Settings").into(),
         }
     }
 
@@ -360,7 +362,10 @@ impl Workspace {
                     .mb(px(layout::WELCOME_TITLE_GAP))
                     .flex()
                     .justify_center()
-                    .child(posed(heading().relative(), at(Part::Title)).child("Connect a database"))
+                    .child(
+                        posed(heading().relative(), at(Part::Title))
+                            .child(crate::i18n::tr("Connect a database")),
+                    )
                     .when(intro, |place| {
                         place.child(
                             posed(
@@ -372,7 +377,7 @@ impl Workspace {
                                     .justify_center(),
                                 at(Part::Greeting),
                             )
-                            .child("Welcome to DBDelve"),
+                            .child(crate::i18n::tr("Welcome to DBDelve")),
                         )
                     }),
             )
@@ -459,7 +464,9 @@ impl Workspace {
                     .child(keycaps("enter", t))
                     .into_any_element(),
             ),
-            None if recognised == Recognised::Unknown => Some(hint("Not a URL").into_any_element()),
+            None if recognised == Recognised::Unknown => {
+                Some(hint(crate::i18n::tr("Not a URL")).into_any_element())
+            }
             None => None,
         };
         search_field(leading, &self.welcome_url, t).children(trailing)
@@ -555,7 +562,7 @@ impl Workspace {
             .map(|index| self.welcome_connection(index, t, cx))
             .collect();
         if !loose.is_empty() {
-            sections.push(section("Connections").children(loose));
+            sections.push(section(crate::i18n::tr("Connections")).children(loose));
         }
         if self.projects.is_empty() {
             return sections;
@@ -590,7 +597,7 @@ impl Workspace {
                 );
             }
         }
-        sections.push(section("Projects").children(rows));
+        sections.push(section(crate::i18n::tr("Projects")).children(rows));
         sections
     }
 
@@ -637,7 +644,7 @@ impl Workspace {
                     .text_size(px(layout::chrome(layout::TEXT_SM)))
                     .text_color(t.text_faint)
                     .child(match held {
-                        0 => "No connections yet".to_string(),
+                        0 => crate::i18n::tr("No connections yet").to_string(),
                         held => crate::palette::connection_count(held),
                     }),
             )
@@ -645,7 +652,7 @@ impl Workspace {
             .child(
                 button(
                     ("welcome-add-connection", index),
-                    "Add connection",
+                    crate::i18n::tr("Add connection"),
                     Tone::Quiet,
                     Control::Compact,
                     t,
@@ -786,7 +793,7 @@ impl Workspace {
                     .child(
                         button(
                             "create-project",
-                            "Create",
+                            crate::i18n::tr("Create"),
                             Tone::Primary,
                             Control::Standard,
                             t,
@@ -806,7 +813,7 @@ impl Workspace {
                             Control::Standard,
                             t,
                         )
-                        .tooltip("Cancel")
+                        .tooltip(crate::i18n::tr("Cancel"))
                         .on_click(cx.listener(|workspace, _, _, cx| {
                             workspace.drop_project_name();
                             cx.notify();

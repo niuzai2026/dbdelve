@@ -637,7 +637,10 @@ impl Workspace {
         // chrome should not narrate a setting -- so the switch itself says
         // where it landed.
         if self.profile().is_some() {
-            let label = side.map_or("Theme", theme::Appearance::theme_label);
+            let label = side.map_or_else(
+                || crate::i18n::tr("Theme"),
+                |side| crate::i18n::tr(theme::Appearance::theme_label(side)),
+            );
             self.note(format!("{label}: {}", theme.name), cx);
         }
         self.remember_profiles(cx);

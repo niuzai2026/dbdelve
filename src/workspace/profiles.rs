@@ -72,6 +72,7 @@ impl Workspace {
             welcomed: Some(self.settings.welcomed),
             custom_keybindings: Some(self.settings.custom_keybindings.clone()),
             theme_opacity: Some(self.settings.theme_opacity.clone()),
+            language: Some(self.settings.language.stored_id().to_string()),
         };
         if let Err(message) = store::save_profiles(&store::ProfileList {
             profiles,
@@ -589,7 +590,7 @@ impl Workspace {
                         Control::Compact,
                         t,
                     )
-                    .tooltip("Choose an existing project")
+                    .tooltip(crate::i18n::tr("Choose an existing project"))
                     .on_click(cx.listener(|workspace, _, _, cx| {
                         if let Some(form) = &mut workspace.form {
                             form.naming_project = false;
@@ -1033,7 +1034,7 @@ impl Workspace {
             return;
         }
         let Some(connection) = profile.connection() else {
-            self.note("The connection is not open.".into(), cx);
+            self.note(crate::i18n::tr("The connection is not open.").into(), cx);
             return;
         };
         let (id, generation) = (profile.id.clone(), profile.generation);
@@ -1102,7 +1103,17 @@ impl Workspace {
             return;
         }
         if let Some(edited) = self.unapplied_edits(cx) {
-            self.note(format!("{edited}, so the database was not switched."), cx);
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            self.note(
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{edited}，因此未切换数据库。")
+                    }
+                    _ => format!("{edited}, so the database was not switched."),
+                },
+                cx,
+            );
             return;
         }
 
@@ -1152,11 +1163,16 @@ impl Workspace {
             .iter()
             .find(|tab| session.results(Tab::Object(tab.id)).is_some_and(unapplied));
         Some(match edited {
-            Some(tab) => format!(
-                "{}.{} has cell edits that have not been applied",
-                tab.schema, tab.name
-            ),
-            None => "A query tab has cell edits that have not been applied".into(),
+            Some(tab) => match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("{}.{} 有未应用的单元格修改", tab.schema, tab.name)
+                }
+                _ => format!(
+                    "{}.{} has cell edits that have not been applied",
+                    tab.schema, tab.name
+                ),
+            },
+            None => crate::i18n::tr("A query tab has cell edits that have not been applied").into(),
         })
     }
 
@@ -1170,13 +1186,30 @@ impl Workspace {
         };
         if let Some(running) = self.running_import_into(&id) {
             self.note(
-                format!("An import into {running} is running, so the connection was not closed."),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("正在导入到 {running}，因此连接未关闭。")
+                    }
+                    _ => format!(
+                        "An import into {running} is running, so the connection was not closed."
+                    ),
+                },
                 cx,
             );
             return;
         }
         if let Some(edited) = self.unapplied_edits(cx) {
-            self.note(format!("{edited}, so the connection was not closed."), cx);
+            self.note(
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{edited}，因此连接未关闭。")
+                    }
+                    _ => format!("{edited}, so the connection was not closed."),
+                },
+                cx,
+            );
             return;
         }
         // Home has no status bar to cancel it from, and the export holds a
@@ -1404,12 +1437,12 @@ impl Workspace {
         let unready = match (&profile.state, &profile.catalog) {
             (ProfileState::Connected(_), CatalogState::Loaded(..)) => None,
             (ProfileState::Connected(_), CatalogState::Loading) => {
-                Some("The schemas are still loading.")
+                Some(crate::i18n::tr("The schemas are still loading."))
             }
-            (ProfileState::Connected(_), CatalogState::Failed(_)) => {
-                Some("The catalog did not load, so there are no schemas to pick from.")
-            }
-            _ => Some("The connection is not open."),
+            (ProfileState::Connected(_), CatalogState::Failed(_)) => Some(crate::i18n::tr(
+                "The catalog did not load, so there are no schemas to pick from.",
+            )),
+            _ => Some(crate::i18n::tr("The connection is not open.")),
         };
         match unready {
             Some(message) => self.note(message.into(), cx),
@@ -1451,7 +1484,10 @@ impl Workspace {
                 .schema_switch_waits_for_transaction()
         {
             self.note(
-                "A transaction is open on this connection, so the schema was not switched.".into(),
+                crate::i18n::tr(
+                    "A transaction is open on this connection, so the schema was not switched.",
+                )
+                .into(),
                 cx,
             );
             return;
@@ -1565,7 +1601,17 @@ impl Workspace {
             return;
         }
         self.importing = true;
-        self.note(format!("Reading {} connections…", source.label()), cx);
+        self.note(
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("正在读取来自 {} 的连接…", source.label())
+                }
+                _ => format!("Reading {} connections…", source.label()),
+            },
+            cx,
+        );
         let read = spawn_blocking(cx.background_executor(), move || source.read());
         cx.spawn_in(window, async move |workspace, cx| {
             let report = read.await;
@@ -2690,7 +2736,12 @@ pub(crate) fn unavailable_reason(
     gone: &store::UnavailableProfile,
     plugins: &[&'static Plugin],
 ) -> String {
-    let newer = || format!("Made by a newer DBDelve (engine `{}`)", gone.engine);
+    let newer = || match crate::i18n::language() {
+        crate::i18n::Language::SimplifiedChinese => {
+            format!("由更新版本的 DBDelve 制作（引擎 `{}`）", gone.engine)
+        }
+        _ => format!("Made by a newer DBDelve (engine `{}`)", gone.engine),
+    };
     match gone.engine.strip_prefix(store::PLUGIN_TAG) {
         Some(id) if !id.is_empty() => store::through_plugin(
             id,
@@ -2702,7 +2753,7 @@ pub(crate) fn unavailable_reason(
         .unwrap_or_else(newer),
         Some(_) => newer(),
         None => match Engine::parse(&gone.engine) {
-            Ok(_) => crate::db::GENERIC_REFUSAL.to_string(),
+            Ok(_) => crate::i18n::tr(crate::db::GENERIC_REFUSAL).to_string(),
             Err(_) => newer(),
         },
     }

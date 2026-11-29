@@ -30,6 +30,7 @@ mod tab_drag;
 mod views;
 mod workspace;
 
+mod i18n;
 mod icons;
 mod keybindings;
 mod logging;
@@ -238,6 +239,18 @@ fn main() {
                 .and_then(|settings| settings.custom_keybindings)
                 .unwrap_or_default();
             cx.bind_keys(keybindings::build_bindings(&overrides));
+            // The language is read ahead of the menus for the same reason the
+            // keybinding overrides are: the menu bar is set below and again by
+            // nothing until the workspace's next save, so a label translated
+            // only after it would open in the wrong language. `Workspace::new`
+            // reads the same file and settles on the same value.
+            if let Some(language) = store::peek_profiles(&plugins)
+                .and_then(|list| list.settings)
+                .and_then(|settings| settings.language)
+                .and_then(|stored| i18n::Language::from_stored_id(&stored))
+            {
+                i18n::set_language(language);
+            }
 
             // An application menu is what actually makes `cmd+q` quit: the menu bar
             // owns the keystroke at the AppKit level, so it fires whatever has
@@ -330,23 +343,24 @@ fn main() {
 /// The menu bar. Import Rows is listed only while a table that takes rows is
 /// in front, so `Workspace` sets the bar again whenever that flips.
 pub(crate) fn app_menus(imports_rows: bool) -> Vec<Menu> {
+    use i18n::tr;
     vec![
         Menu {
             name: "dbdelve".into(),
             disabled: false,
             items: vec![
-                MenuItem::action("Settings…", OpenSettings),
+                MenuItem::action(tr("Settings…"), OpenSettings),
                 MenuItem::separator(),
-                MenuItem::action("Quit dbdelve", Quit),
+                MenuItem::action(tr("Quit dbdelve"), Quit),
             ],
         },
         Menu {
-            name: "File".into(),
+            name: tr("File").into(),
             disabled: false,
             items: [
-                MenuItem::action("New Query", NewQuery),
-                MenuItem::action("New Connection", NewConnection),
-                MenuItem::action("New Project", NewProject),
+                MenuItem::action(tr("New Query"), NewQuery),
+                MenuItem::action(tr("New Connection"), NewConnection),
+                MenuItem::action(tr("New Project"), NewProject),
             ]
             .into_iter()
             .chain({
@@ -355,7 +369,7 @@ pub(crate) fn app_menus(imports_rows: bool) -> Vec<Menu> {
                     .filter(|source| source.found())
                     .map(|source| {
                         MenuItem::action(
-                            format!("Import from {}…", source.label()),
+                            format!("{} {}…", tr("Import from"), source.label()),
                             ImportConnections { source },
                         )
                     })
@@ -366,60 +380,63 @@ pub(crate) fn app_menus(imports_rows: bool) -> Vec<Menu> {
             .chain(
                 [
                     MenuItem::separator(),
-                    MenuItem::action("Import Rows…", ImportRows),
-                    MenuItem::action("Import Rows from Clipboard…", MenuImportRowsFromClipboard),
+                    MenuItem::action(tr("Import Rows…"), ImportRows),
+                    MenuItem::action(
+                        tr("Import Rows from Clipboard…"),
+                        MenuImportRowsFromClipboard,
+                    ),
                 ]
                 .into_iter()
                 .filter(|_| imports_rows),
             )
             .chain([
                 MenuItem::separator(),
-                MenuItem::action("Save Query", SaveQuery),
+                MenuItem::action(tr("Save Query"), SaveQuery),
                 MenuItem::separator(),
-                MenuItem::action("Close Tab", CloseTab),
+                MenuItem::action(tr("Close Tab"), CloseTab),
                 MenuItem::separator(),
-                MenuItem::action("Disconnect", Disconnect),
+                MenuItem::action(tr("Disconnect"), Disconnect),
             ])
             .collect(),
         },
         Menu {
-            name: "Query".into(),
+            name: tr("Query").into(),
             disabled: false,
             items: vec![
-                MenuItem::action("Run", RunQuery),
-                MenuItem::action("Cancel", CancelQuery),
+                MenuItem::action(tr("Run"), RunQuery),
+                MenuItem::action(tr("Cancel"), CancelQuery),
             ],
         },
         Menu {
-            name: "View".into(),
+            name: tr("View").into(),
             disabled: false,
             items: vec![
-                MenuItem::action("Toggle Sidebar", ToggleSidebar),
-                MenuItem::action("Toggle Row Panel", ToggleRowPanel),
-                MenuItem::action("Toggle Row Panel Edit Mode", ToggleRowEdit),
-                MenuItem::action("Toggle Data / Structure", ToggleStructure),
+                MenuItem::action(tr("Toggle Sidebar"), ToggleSidebar),
+                MenuItem::action(tr("Toggle Row Panel"), ToggleRowPanel),
+                MenuItem::action(tr("Toggle Row Panel Edit Mode"), ToggleRowEdit),
+                MenuItem::action(tr("Toggle Data / Structure"), ToggleStructure),
                 MenuItem::separator(),
-                MenuItem::action("Zoom In", ZoomEditorIn),
-                MenuItem::action("Zoom Out", ZoomEditorOut),
-                MenuItem::action("Reset Zoom", ResetEditorZoom),
+                MenuItem::action(tr("Zoom In"), ZoomEditorIn),
+                MenuItem::action(tr("Zoom Out"), ZoomEditorOut),
+                MenuItem::action(tr("Reset Zoom"), ResetEditorZoom),
                 MenuItem::separator(),
-                MenuItem::action("Select Database…", SelectDatabase),
-                MenuItem::action("Select Theme…", SelectTheme),
+                MenuItem::action(tr("Select Database…"), SelectDatabase),
+                MenuItem::action(tr("Select Theme…"), SelectTheme),
             ],
         },
     ]
     .into_iter()
     .chain(cfg!(target_os = "macos").then(|| Menu {
-        name: "Window".into(),
+        name: tr("Window").into(),
         disabled: false,
-        items: vec![MenuItem::action("Minimize", Minimize)],
+        items: vec![MenuItem::action(tr("Minimize"), Minimize)],
     }))
     .chain([Menu {
-        name: "Help".into(),
+        name: tr("Help").into(),
         disabled: false,
         items: vec![
-            MenuItem::action("Copy Diagnostics", CopyDiagnostics),
-            MenuItem::action("Open Logs Folder", OpenLogsFolder),
+            MenuItem::action(tr("Copy Diagnostics"), CopyDiagnostics),
+            MenuItem::action(tr("Open Logs Folder"), OpenLogsFolder),
         ],
     }])
     .collect()

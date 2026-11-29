@@ -211,7 +211,9 @@ impl ConnectionForm {
             _ => None,
         };
 
-        let url = cx.new(|cx| InputState::new(window, cx).placeholder("Paste a connection URL"));
+        let url = cx.new(|cx| {
+            InputState::new(window, cx).placeholder(crate::i18n::tr("Paste a connection URL"))
+        });
         let name = cx.new(|cx| {
             InputState::new(window, cx).default_value(value(
                 server
@@ -227,7 +229,7 @@ impl ConnectionForm {
         });
         let connection = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("DSN or connection string")
+                .placeholder(crate::i18n::tr("DSN or connection string"))
                 .default_value(value(external.map(|external| external.connection.as_str())))
         });
         let host = cx.new(|cx| {
@@ -262,7 +264,7 @@ impl ConnectionForm {
         });
         let password = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Optional")
+                .placeholder(crate::i18n::tr("Optional"))
                 .default_value(value(
                     server
                         .map(|server| server.password.as_str())
@@ -274,7 +276,7 @@ impl ConnectionForm {
         let command = server.and_then(|server| server.password_command.as_ref());
         let password_command = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("May use %HOSTNAME% %PORT% %USERNAME%")
+                .placeholder(crate::i18n::tr("May use %HOSTNAME% %PORT% %USERNAME%"))
                 .default_value(value(command.map(|command| command.command.as_str())))
         });
         let password_expires = cx.new(|cx| {
@@ -289,7 +291,7 @@ impl ConnectionForm {
 
         let root_certificate = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("System trust store")
+                .placeholder(crate::i18n::tr("System trust store"))
                 .default_value(value(
                     server.and_then(|server| server.root_certificate.as_deref()),
                 ))
@@ -303,14 +305,14 @@ impl ConnectionForm {
                     .default_value(value)
             })
         };
-        let ssh_host = input("Host or ~/.ssh/config alias", ssh_host);
+        let ssh_host = input(crate::i18n::tr("Host or ~/.ssh/config alias"), ssh_host);
         let ssh_port = input("22", ssh_port);
-        let ssh_user = input("Optional", ssh_user);
-        let ssh_identity_file = input("SSH agent", ssh_identity_file);
-        let ssh_run_as = input("SSH user", ssh_run_as);
+        let ssh_user = input(crate::i18n::tr("Optional"), ssh_user);
+        let ssh_identity_file = input(crate::i18n::tr("SSH agent"), ssh_identity_file);
+        let ssh_run_as = input(crate::i18n::tr("SSH user"), ssh_run_as);
         let account_name = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Account identifier")
+                .placeholder(crate::i18n::tr("Account identifier"))
                 .default_value(value(account.map(|account| account.account.as_str())))
         });
         let private_key = cx.new(|cx| {
@@ -320,14 +322,14 @@ impl ConnectionForm {
         });
         let warehouse = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Optional")
+                .placeholder(crate::i18n::tr("Optional"))
                 .default_value(value(
                     account.and_then(|account| account.warehouse.as_deref()),
                 ))
         });
         let role = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Optional")
+                .placeholder(crate::i18n::tr("Optional"))
                 .default_value(value(account.and_then(|account| account.role.as_deref())))
         });
         let options = cx.new(|cx| {
@@ -337,13 +339,14 @@ impl ConnectionForm {
         });
         let service = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("Optional")
+                .placeholder(crate::i18n::tr("Optional"))
                 .default_value(value(config.and_then(ConnectionConfig::service)))
         });
-        let project_name = cx.new(|cx| InputState::new(window, cx).placeholder("Project name"));
+        let project_name =
+            cx.new(|cx| InputState::new(window, cx).placeholder(crate::i18n::tr("Project name")));
         let statement_timeout = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("No limit")
+                .placeholder(crate::i18n::tr("No limit"))
                 .default_value(
                     config
                         .map(ConnectionConfig::statement_timeout)
@@ -506,7 +509,9 @@ impl ConnectionForm {
         }
         let statement_timeout = self.statement_timeout(cx)?;
         let file = || match read(&self.path) {
-            path if path.is_empty() => Err("Database file is required.".to_string()),
+            path if path.is_empty() => {
+                Err(crate::i18n::tr("Database file is required.").to_string())
+            }
             path => Ok(path),
         };
         let config = match self.engine {
@@ -568,7 +573,7 @@ impl ConnectionForm {
             name => name.to_string(),
         };
         if name.is_empty() {
-            return Err("Display name is required.".into());
+            return Err(crate::i18n::tr("Display name is required.").into());
         }
         Ok((name, config))
     }
@@ -696,9 +701,9 @@ impl ConnectionForm {
         if value.is_empty() {
             return Ok(0);
         }
-        value
-            .parse()
-            .map_err(|_| "Statement timeout must be a whole number of seconds.".to_string())
+        value.parse().map_err(|_| {
+            crate::i18n::tr("Statement timeout must be a whole number of seconds.").to_string()
+        })
     }
 
     pub(crate) fn account(&self, cx: &App) -> Result<SnowflakeConfig, String> {
@@ -717,14 +722,23 @@ impl ConnectionForm {
             ("Database", &database),
         ] {
             if value.is_empty() {
-                return Err(format!("{label} is required."));
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                return Err(match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{} 为必填项。", crate::i18n::tr(label))
+                    }
+                    _ => format!("{label} is required."),
+                });
             }
         }
         // Absolute, because a relative one resolves against wherever the app
         // was launched from -- `/` for one opened from Finder -- and `~` is the
         // shell's to expand, not the file system's.
         if !private_key.starts_with('/') {
-            return Err("Private key must be an absolute path to the key file.".into());
+            return Err(
+                crate::i18n::tr("Private key must be an absolute path to the key file.").into(),
+            );
         }
 
         Ok(SnowflakeConfig {
@@ -763,7 +777,14 @@ impl ConnectionForm {
         for (label, value) in [("Host", &host), ("Username", &user)] {
             let needed = label == "Host" || required.contains(&label);
             if value.is_empty() && needed && service.is_none() {
-                return Err(format!("{label} is required."));
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                return Err(match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("{} 为必填项。", crate::i18n::tr(label))
+                    }
+                    _ => format!("{label} is required."),
+                });
             }
         }
 
@@ -864,22 +885,22 @@ pub(crate) fn placeholders(target: Target) -> Placeholders {
     Placeholders {
         name: match (target.fields(), plugin) {
             (Fields::ConnectionString, Some(plugin)) => external_name(plugin, engine),
-            (Fields::File, _) => "Named after the file".into(),
-            _ => hints.name.into(),
+            (Fields::File, _) => crate::i18n::tr("Named after the file").into(),
+            _ => crate::i18n::tr(hints.name).into(),
         },
-        host: hints.host,
+        host: crate::i18n::tr(hints.host),
         port: engine
             .default_port()
             .map(|port| port.to_string())
             .unwrap_or_default(),
-        database: hints.database,
+        database: crate::i18n::tr(hints.database),
         // A plugin's driver decides, and a DSN can carry one of its own.
         user: if plugin.is_some() {
-            "Optional"
+            crate::i18n::tr("Optional")
         } else {
-            hints.user
+            crate::i18n::tr(hints.user)
         },
-        path: hints.path,
+        path: crate::i18n::tr(hints.path),
     }
 }
 
@@ -888,12 +909,13 @@ const FROM_THE_SERVICE: &str = "From the service";
 /// Beside a service, a blank host, port, database or user is its to fill. The
 /// port field is too narrow for the whole phrase.
 fn from_the_service(blank: Placeholders) -> Placeholders {
+    let tr = crate::i18n::tr;
     Placeholders {
-        name: "Database, else the service".into(),
-        host: FROM_THE_SERVICE,
-        port: "Service".to_string(),
-        database: FROM_THE_SERVICE,
-        user: FROM_THE_SERVICE,
+        name: tr("Database, else the service").into(),
+        host: tr(FROM_THE_SERVICE),
+        port: tr("Service").to_string(),
+        database: tr(FROM_THE_SERVICE),
+        user: tr(FROM_THE_SERVICE),
         ..blank
     }
 }
@@ -902,10 +924,11 @@ fn from_the_service(blank: Placeholders) -> Placeholders {
 /// verify never reaches that store on its own, so beside a service whether
 /// anything is checked is the service's to say.
 fn root_certificate_placeholder(mode: SslMode, beside_a_service: bool) -> &'static str {
+    let tr = crate::i18n::tr;
     match (beside_a_service, mode.checks_certificate()) {
-        (false, _) => "System trust store",
-        (true, true) => "Service, else system trust store",
-        (true, false) => FROM_THE_SERVICE,
+        (false, _) => tr("System trust store"),
+        (true, true) => tr("Service, else system trust store"),
+        (true, false) => tr(FROM_THE_SERVICE),
     }
 }
 
@@ -913,16 +936,17 @@ fn root_certificate_placeholder(mode: SslMode, beside_a_service: bool) -> &'stat
 /// service, so what the selector shows may not be the mode that connects, and
 /// a root certificate makes `require` check.
 fn encryption_explanation(mode: SslMode, service: Option<&str>) -> &'static str {
+    let tr = crate::i18n::tr;
     match (mode, service) {
-        (SslMode::Prefer, Some(_)) => {
+        (SslMode::Prefer, Some(_)) => tr(
             "The mode the service or PGSSLMODE sets applies, even disable. If neither \
              sets one, encrypted when the server offers it, without checking the \
-             certificate, and a root certificate needs Require or stricter."
-        }
-        (SslMode::Require, Some(_)) => {
+             certificate, and a root certificate needs Require or stricter.",
+        ),
+        (SslMode::Require, Some(_)) => tr(
             "Always encrypted. A root certificate from here, the service or PGSSLROOTCERT \
-             is checked as Verify CA. Without one, the certificate is not checked."
-        }
+             is checked as Verify CA. Without one, the certificate is not checked.",
+        ),
         _ => mode.explanation(),
     }
 }
@@ -1025,27 +1049,39 @@ pub(crate) fn dialects() -> Vec<Engine> {
 /// one host and port can be pointed at the forward.
 fn checked_external(config: ExternalConfig) -> Result<ExternalConfig, String> {
     if config.connection.is_empty() {
-        return Err("DSN or connection string is required.".into());
+        return Err(crate::i18n::tr("DSN or connection string is required.").into());
     }
-    odbc_string::storable(&config.connection).map_err(|refusal| refusal.0)?;
+    odbc_string::storable(&config.connection).map_err(|refusal| refusal.translated())?;
     if config.ssh.is_some() {
-        odbc_string::endpoint(&config.connection).map_err(|refusal| refusal.0)?;
+        odbc_string::endpoint(&config.connection).map_err(|refusal| refusal.translated())?;
     }
     Ok(config)
 }
 
 /// What the tunnel will do to `connection` when connecting, or why it cannot.
 pub(crate) fn tunnel_line(connection: &str) -> Result<String, String> {
-    let endpoint = odbc_string::endpoint(connection).map_err(|refusal| refusal.0)?;
+    let endpoint = odbc_string::endpoint(connection).map_err(|refusal| refusal.translated())?;
+    // Chinese and English order the sentence differently, so the two
+    // wordings are spelled out rather than keyed in parts.
+    let zh = crate::i18n::language() == crate::i18n::Language::SimplifiedChinese;
     let keys = match endpoint.keys.as_slice() {
+        [key] if zh => key.clone(),
         [key] => format!("{key} is"),
+        [leading @ .., last] if zh => format!("{}、{last}", leading.join("、")),
         [leading @ .., last] => format!("{} and {last} are", leading.join(", ")),
         [] => unreachable!("an endpoint is found in at least one key"),
     };
-    Ok(format!(
-        "The tunnel forwards to {}:{}; {keys} pointed at it when connecting.",
-        endpoint.host, endpoint.port
-    ))
+    Ok(if zh {
+        format!(
+            "隧道将转发到 {}:{}；连接时{keys}指向它。",
+            endpoint.host, endpoint.port
+        )
+    } else {
+        format!(
+            "The tunnel forwards to {}:{}; {keys} pointed at it when connecting.",
+            endpoint.host, endpoint.port
+        )
+    })
 }
 
 /// The built-in dialect the driver's reported DBMS belongs to, when it is not
@@ -1078,10 +1114,10 @@ fn ssh_tunnel(
         return Ok(None);
     }
     if host.is_empty() {
-        return Err("SSH host is required.".into());
+        return Err(crate::i18n::tr("SSH host is required.").into());
     }
     if host.starts_with('-') {
-        return Err("SSH host must not start with '-'.".into());
+        return Err(crate::i18n::tr("SSH host must not start with '-'.").into());
     }
     let identity_file = Some(identity_file).filter(|path| !path.is_empty());
     if let Some(error) = identity_file
@@ -1119,9 +1155,9 @@ fn login(
     };
     let expires = match expires {
         "" => 0,
-        seconds => seconds
-            .parse()
-            .map_err(|_| "Expires after must be a whole number of seconds.".to_string())?,
+        seconds => seconds.parse().map_err(|_| {
+            crate::i18n::tr("Expires after must be a whole number of seconds.").to_string()
+        })?,
     };
     Ok((String::new(), Some(PasswordCommand { command, expires })))
 }
@@ -1129,10 +1165,11 @@ fn login(
 /// What a blank Password field means: an edited profile's blank keeps the
 /// password saved for it.
 fn password_placeholder(from_command: bool, editing: bool) -> &'static str {
+    let tr = crate::i18n::tr;
     match (from_command, editing) {
-        (true, _) => "From the command",
-        (false, true) => "Unchanged",
-        (false, false) => "Optional",
+        (true, _) => tr("From the command"),
+        (false, true) => tr("Unchanged"),
+        (false, false) => tr("Optional"),
     }
 }
 
@@ -1142,7 +1179,11 @@ fn parse_port(label: &str, value: &str) -> Result<Option<u16>, String> {
         return Ok(None);
     }
     match value.parse() {
-        Ok(0) | Err(_) => Err(format!("{label} must be a number from 1 to 65535.")),
+        Ok(0) | Err(_) => Err(format!(
+            "{} {}",
+            crate::i18n::tr_owned(label),
+            crate::i18n::tr("must be a number from 1 to 65535.")
+        )),
         Ok(port) => Ok(Some(port)),
     }
 }
@@ -1171,7 +1212,14 @@ impl Reported {
     }
 
     pub(crate) fn sentence(&self) -> String {
-        format!("Connected to {} through {}.", self.dbms, self.driver)
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("已通过 {} 连接到 {}。", self.driver, self.dbms)
+            }
+            _ => format!("Connected to {} through {}.", self.dbms, self.driver),
+        }
     }
 }
 

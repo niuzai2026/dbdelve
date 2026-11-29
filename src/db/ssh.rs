@@ -819,7 +819,7 @@ fn drained(draining: JoinHandle<()>, said: &Mutex<Said>) {
 }
 
 fn no_ssh() -> DbError {
-    plain_error("No ssh executable was found.".to_owned())
+    plain_error(crate::i18n::tr("No ssh executable was found.").to_owned())
 }
 
 /// Reads stderr to the end, so ssh never blocks on a full pipe, a line at a

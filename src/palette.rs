@@ -103,23 +103,23 @@ impl Scope {
 
     pub fn title(self) -> &'static str {
         match self {
-            Scope::All => "All",
-            Scope::Commands => "Commands",
-            Scope::Objects => "Objects",
-            Scope::Queries => "Queries",
-            Scope::History => "History",
-            Scope::Connections => "Connections",
+            Scope::All => crate::i18n::tr("All"),
+            Scope::Commands => crate::i18n::tr("Commands"),
+            Scope::Objects => crate::i18n::tr("Objects"),
+            Scope::Queries => crate::i18n::tr("Queries"),
+            Scope::History => crate::i18n::tr("History"),
+            Scope::Connections => crate::i18n::tr("Connections"),
         }
     }
 
     fn placeholder(self) -> &'static str {
         match self {
-            Scope::All => "Search commands, tables, queries and connections…",
-            Scope::Commands => "Run a command…",
-            Scope::Objects => "Go to a table, view or routine…",
-            Scope::Queries => "Open a saved query…",
-            Scope::History => "Recall a statement you have run…",
-            Scope::Connections => "Switch to a connection…",
+            Scope::All => crate::i18n::tr("Search commands, tables, queries and connections…"),
+            Scope::Commands => crate::i18n::tr("Run a command…"),
+            Scope::Objects => crate::i18n::tr("Go to a table, view or routine…"),
+            Scope::Queries => crate::i18n::tr("Open a saved query…"),
+            Scope::History => crate::i18n::tr("Recall a statement you have run…"),
+            Scope::Connections => crate::i18n::tr("Switch to a connection…"),
         }
     }
 
@@ -207,31 +207,32 @@ impl Mode {
     }
 
     fn placeholder(self) -> &'static str {
+        let tr = crate::i18n::tr;
         match self {
             Mode::Search(scope) => scope.placeholder(),
-            Mode::Font(_) => "Pick a font…",
-            Mode::Theme(None) => "Pick a theme…",
-            Mode::Theme(Some(Appearance::Light)) => "Pick a light theme…",
-            Mode::Theme(Some(Appearance::Dark)) => "Pick a dark theme…",
-            Mode::ImportTheme(..) => "Import a theme…",
-            Mode::Database => "Switch database…",
-            Mode::Schema => "Switch schema…",
-            Mode::Columns => "Go to a column…",
-            Mode::RowLimit => "Set the row limit…",
-            Mode::Engine => "Pick an engine…",
-            Mode::ImportProject => "Choose the project they join…",
-            Mode::References => "Open a referencing table…",
-            Mode::ConnectionActions(_) | Mode::ProjectActions(_) => "Pick an action…",
-            Mode::MoveToProject(_) => "Move to a project…",
-            Mode::NameProject(None) => "Name the new project…",
-            Mode::NameProject(Some(_)) => "Rename the project…",
-            Mode::Projects(ProjectVerb::Rename) => "Rename a project…",
-            Mode::Projects(ProjectVerb::Delete) => "Delete a project…",
-            Mode::DeleteQuery => "Delete a saved query…",
+            Mode::Font(_) => tr("Pick a font…"),
+            Mode::Theme(None) => tr("Pick a theme…"),
+            Mode::Theme(Some(Appearance::Light)) => tr("Pick a light theme…"),
+            Mode::Theme(Some(Appearance::Dark)) => tr("Pick a dark theme…"),
+            Mode::ImportTheme(..) => tr("Import a theme…"),
+            Mode::Database => tr("Switch database…"),
+            Mode::Schema => tr("Switch schema…"),
+            Mode::Columns => tr("Go to a column…"),
+            Mode::RowLimit => tr("Set the row limit…"),
+            Mode::Engine => tr("Pick an engine…"),
+            Mode::ImportProject => tr("Choose the project they join…"),
+            Mode::References => tr("Open a referencing table…"),
+            Mode::ConnectionActions(_) | Mode::ProjectActions(_) => tr("Pick an action…"),
+            Mode::MoveToProject(_) => tr("Move to a project…"),
+            Mode::NameProject(None) => tr("Name the new project…"),
+            Mode::NameProject(Some(_)) => tr("Rename the project…"),
+            Mode::Projects(ProjectVerb::Rename) => tr("Rename a project…"),
+            Mode::Projects(ProjectVerb::Delete) => tr("Delete a project…"),
+            Mode::DeleteQuery => tr("Delete a saved query…"),
             Mode::Confirm(Target::Connection(_) | Target::Unavailable(_)) => {
-                "Remove this connection?"
+                tr("Remove this connection?")
             }
-            Mode::Confirm(Target::Project(_)) => "Delete this project?",
+            Mode::Confirm(Target::Project(_)) => tr("Delete this project?"),
         }
     }
 
@@ -239,29 +240,33 @@ impl Mode {
     fn title(self) -> &'static str {
         match self {
             Mode::Search(scope) => scope.title(),
-            Mode::Font(FontSlot::Chrome) => "Chrome font",
-            Mode::Font(FontSlot::Editor) => "Editor font",
-            Mode::Font(FontSlot::Grid) => "Grid font",
-            Mode::Theme(None) => "Themes",
-            Mode::Theme(Some(side)) => side.theme_label(),
-            Mode::ImportTheme(..) => "Import theme",
-            Mode::Database => "Databases",
-            Mode::Schema => "Schemas",
-            Mode::Columns => "Columns",
-            Mode::RowLimit => "Row limit",
-            Mode::Engine => "Engines",
-            Mode::ImportProject => "Project",
-            Mode::References => "Referenced by",
-            Mode::DeleteQuery => "Delete query",
-            Mode::ConnectionActions(_) => "Connection",
-            Mode::ProjectActions(_) => "Project",
-            Mode::MoveToProject(_) => "Move to project",
-            Mode::NameProject(None) => "New project",
-            Mode::NameProject(Some(_)) | Mode::Projects(ProjectVerb::Rename) => "Rename project",
-            Mode::Projects(ProjectVerb::Delete) | Mode::Confirm(Target::Project(_)) => {
-                "Delete project"
+            Mode::Font(FontSlot::Chrome) => crate::i18n::tr("Chrome font"),
+            Mode::Font(FontSlot::Editor) => crate::i18n::tr("Editor font"),
+            Mode::Font(FontSlot::Grid) => crate::i18n::tr("Grid font"),
+            Mode::Theme(None) => crate::i18n::tr("Themes"),
+            Mode::Theme(Some(side)) => crate::i18n::tr(side.theme_label()),
+            Mode::ImportTheme(..) => crate::i18n::tr("Import theme"),
+            Mode::Database => crate::i18n::tr("Databases"),
+            Mode::Schema => crate::i18n::tr("Schemas"),
+            Mode::Columns => crate::i18n::tr("Columns"),
+            Mode::RowLimit => crate::i18n::tr("Row limit"),
+            Mode::Engine => crate::i18n::tr("Engines"),
+            Mode::ImportProject => crate::i18n::tr("Project"),
+            Mode::References => crate::i18n::tr("Referenced by"),
+            Mode::DeleteQuery => crate::i18n::tr("Delete query"),
+            Mode::ConnectionActions(_) => crate::i18n::tr("Connection"),
+            Mode::ProjectActions(_) => crate::i18n::tr("Project"),
+            Mode::MoveToProject(_) => crate::i18n::tr("Move to project"),
+            Mode::NameProject(None) => crate::i18n::tr("New project"),
+            Mode::NameProject(Some(_)) | Mode::Projects(ProjectVerb::Rename) => {
+                crate::i18n::tr("Rename project")
             }
-            Mode::Confirm(Target::Connection(_) | Target::Unavailable(_)) => "Remove connection",
+            Mode::Projects(ProjectVerb::Delete) | Mode::Confirm(Target::Project(_)) => {
+                crate::i18n::tr("Delete project")
+            }
+            Mode::Confirm(Target::Connection(_) | Target::Unavailable(_)) => {
+                crate::i18n::tr("Remove connection")
+            }
         }
     }
 
@@ -270,15 +275,17 @@ impl Mode {
         match self {
             Mode::Search(Scope::Commands)
             | Mode::ConnectionActions(_)
-            | Mode::ProjectActions(_) => "Run",
-            Mode::Search(Scope::Connections) => "Switch",
-            Mode::Search(_) | Mode::Columns | Mode::References => "Open",
-            Mode::MoveToProject(_) => "Move",
-            Mode::NameProject(None) => "Create",
-            Mode::NameProject(Some(_)) => "Rename",
-            Mode::Confirm(Target::Connection(_) | Target::Unavailable(_)) => "Remove",
-            Mode::Confirm(Target::Project(_)) | Mode::DeleteQuery => "Delete",
-            _ => "Select",
+            | Mode::ProjectActions(_) => crate::i18n::tr("Run"),
+            Mode::Search(Scope::Connections) => crate::i18n::tr("Switch"),
+            Mode::Search(_) | Mode::Columns | Mode::References => crate::i18n::tr("Open"),
+            Mode::MoveToProject(_) => crate::i18n::tr("Move"),
+            Mode::NameProject(None) => crate::i18n::tr("Create"),
+            Mode::NameProject(Some(_)) => crate::i18n::tr("Rename"),
+            Mode::Confirm(Target::Connection(_) | Target::Unavailable(_)) => {
+                crate::i18n::tr("Remove")
+            }
+            Mode::Confirm(Target::Project(_)) | Mode::DeleteQuery => crate::i18n::tr("Delete"),
+            _ => crate::i18n::tr("Select"),
         }
     }
 }
@@ -563,11 +570,11 @@ impl HistoryStatus {
     ];
 
     fn title(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             HistoryStatus::All => "All",
             HistoryStatus::Succeeded => "Succeeded",
             HistoryStatus::Failed => "Failed",
-        }
+        })
     }
 
     fn admits(self, outcome: Option<Outcome>) -> bool {
@@ -597,11 +604,11 @@ impl HistoryOrder {
     ];
 
     fn title(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             HistoryOrder::Newest => "Newest",
             HistoryOrder::Slowest => "Slowest",
             HistoryOrder::MostRows => "Most rows",
-        }
+        })
     }
 
     fn key(self, ran: Ran) -> Option<u64> {
@@ -827,7 +834,7 @@ fn arrange(
         let header = match group {
             Group::Bare if alone => None,
             Group::Bare => scope.map(|scope| scope.title().into()),
-            Group::Named(name) => Some(name.into()),
+            Group::Named(name) => Some(crate::i18n::tr(name).into()),
             Group::Project(_, name) => Some(name),
         };
         rows.extend(header.map(Row::Header));
@@ -929,7 +936,7 @@ fn tree(items: &[Item], query: &Query, fuzzy: &mut Fuzzy, collapsed: &HashSet<St
     projects.sort_by_key(|(best, _)| *best);
 
     let loose_header = loose.first().and_then(|&index| match items[index].group {
-        Group::Named(name) => Some(SharedString::from(name)),
+        Group::Named(name) => Some(SharedString::from(crate::i18n::tr(name))),
         _ if !projects.is_empty() || !manage.is_empty() => Some(Scope::Connections.title().into()),
         _ => None,
     });
@@ -1632,6 +1639,8 @@ impl Palette {
         let t = popup_theme(cx);
         let index = match &self.rows[at] {
             Row::Header(name) => {
+                // Group names are English constants shared by the tests, so
+                // they are translated here where they are drawn.
                 return div()
                     .h(px(layout::chrome(layout::PALETTE_HEADER_HEIGHT)))
                     .px(px(layout::SPACE_LG))
@@ -1641,7 +1650,7 @@ impl Palette {
                     .text_size(px(layout::chrome(layout::TEXT_XS)))
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(t.text_muted)
-                    .child(name.clone())
+                    .child(crate::i18n::tr_owned(name))
                     .into_any_element();
             }
             &Row::Item(index) => index,
@@ -1767,7 +1776,10 @@ impl Palette {
                                     Some(Outcome::Failed) => t.danger,
                                     _ => t.text_faint,
                                 })
-                                .child(item.hint.clone()),
+                                // The hint doubles as a marker the pickers
+                                // find rows by, so it is stored in English
+                                // and translated only for the eye.
+                                .child(crate::i18n::tr_owned(&item.hint)),
                         )
                     })
                     .children(item.keys.as_deref().map(|chord| keycaps(chord, t)))
@@ -1797,7 +1809,7 @@ impl Palette {
                                         Control::Inline,
                                         t,
                                     )
-                                    .tooltip("Actions")
+                                    .tooltip(crate::i18n::tr("Actions"))
                                     .on_click(cx.listener(
                                         move |palette, _: &ClickEvent, _, cx| {
                                             cx.stop_propagation();
@@ -1927,7 +1939,7 @@ impl Palette {
                     .flex()
                     .items_center()
                     .gap(px(layout::SPACE_XS))
-                    .child(label("Status"))
+                    .child(label(crate::i18n::tr("Status")))
                     .children(statuses),
             )
             .child(
@@ -1941,54 +1953,81 @@ impl Palette {
     }
 
     fn render_empty(&self, t: Theme) -> impl IntoElement {
+        let tr = crate::i18n::tr;
         let (title, line) = match self.mode {
             Mode::NameProject(_) => match self.naming.as_ref().and_then(|n| n.refusal.clone()) {
-                Some(refusal) => ("Pick another name".to_string(), refusal),
+                Some(refusal) => (tr("Pick another name").to_string(), refusal),
                 None => (
-                    "Name the project".to_string(),
-                    "Type its name, then press Enter.".to_string(),
+                    tr("Name the project").to_string(),
+                    tr("Type its name, then press Enter.").to_string(),
                 ),
             },
             Mode::ImportTheme(source, side) if self.items.is_empty() => (
-                "No themes found".to_string(),
+                tr("No themes found").to_string(),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
                 match side {
-                    Some(side) => format!(
-                        "{} has no {} themes on this machine.",
-                        source.name(),
-                        side.name()
-                    ),
-                    None => format!("{} has no themes on this machine.", source.name()),
+                    Some(side) => match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => format!(
+                            "这台机器上 {} 没有{}主题。",
+                            source.name(),
+                            crate::i18n::tr(side.theme_label())
+                        ),
+                        _ => format!(
+                            "{} has no {} themes on this machine.",
+                            source.name(),
+                            side.name()
+                        ),
+                    },
+                    None => match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("这台机器上 {} 没有主题。", source.name())
+                        }
+                        _ => format!("{} has no themes on this machine.", source.name()),
+                    },
                 },
             ),
             Mode::Search(Scope::Objects) if self.catalog_loading => (
-                "Loading database objects…".to_string(),
-                "They are listed here as soon as they arrive.".to_string(),
+                tr("Loading database objects…").to_string(),
+                tr("They are listed here as soon as they arrive.").to_string(),
             ),
             Mode::Search(Scope::History) if self.history.status != HistoryStatus::All => (
-                format!("No {} runs", self.history.status.title().to_lowercase()),
-                "Show All to see every statement.".to_string(),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("没有{}的运行", tr(self.history.status.title()))
+                    }
+                    _ => format!("No {} runs", self.history.status.title().to_lowercase()),
+                },
+                tr("Show All to see every statement.").to_string(),
             ),
             Mode::Search(Scope::Connections) if self.import_pending => (
-                "Connections are on hold".to_string(),
-                "Choose where the imported connections go first.".to_string(),
+                tr("Connections are on hold").to_string(),
+                tr("Choose where the imported connections go first.").to_string(),
             ),
             // `cmd+p` opens on Objects, which is empty on a connection that
             // has none.
             Mode::Search(scope) if self.query.is_empty() && scope != Scope::All => (
-                format!("No {} here", scope.title().to_lowercase()),
-                "Press Tab to search another scope.".to_string(),
+                match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("这里没有{}", tr(scope.title()))
+                    }
+                    _ => format!("No {} here", scope.title().to_lowercase()),
+                },
+                tr("Press Tab to search another scope.").to_string(),
             ),
             Mode::Search(Scope::All) => (
-                "No results".to_string(),
-                "Try another word, or fewer letters of it.".to_string(),
+                tr("No results").to_string(),
+                tr("Try another word, or fewer letters of it.").to_string(),
             ),
             Mode::Search(_) => (
-                "No results".to_string(),
-                "Try another word, or press Tab to search another scope.".to_string(),
+                tr("No results").to_string(),
+                tr("Try another word, or press Tab to search another scope.").to_string(),
             ),
             _ => (
-                "No results".to_string(),
-                "Try another word, or fewer letters of it.".to_string(),
+                tr("No results").to_string(),
+                tr("Try another word, or fewer letters of it.").to_string(),
             ),
         };
         div()
@@ -2264,7 +2303,7 @@ fn footer_hint(chords: &[Option<&str>], label: &'static str, t: Theme) -> impl I
                         .map(|key| key_chip(key, t)),
                 ),
         )
-        .child(label)
+        .child(crate::i18n::tr(label))
 }
 
 /// Everything the search palette reaches, in the order All lists its groups
@@ -2286,9 +2325,13 @@ fn search_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item>
 /// The scratch buffer and every saved query.
 fn query_items(profile: &Profile) -> Vec<Item> {
     let saved = saved_query_icon(profile.config.engine().syntax());
-    let scratch = Item::new("Scratch query", icon::SCRATCH_QUERY, Command::OpenScratch)
-        .hint("scratch")
-        .scope(Scope::Queries);
+    let scratch = Item::new(
+        crate::i18n::tr("Scratch query"),
+        icon::SCRATCH_QUERY,
+        Command::OpenScratch,
+    )
+    .hint("scratch")
+    .scope(Scope::Queries);
     std::iter::once(scratch)
         .chain(profile.session.saved_queries.iter().map(|name| {
             Item::new(name.clone(), saved, Command::OpenQuery(name.clone()))
@@ -2372,13 +2415,15 @@ fn row_verb(mode: Mode, item: Option<&Item>, collapsed: &HashSet<String>) -> &'s
     match item {
         Some(item) if matches!(item.command, Command::ToggleProject(_)) => {
             if collapsed.contains(&item.label) {
-                "Expand"
+                crate::i18n::tr("Expand")
             } else {
-                "Collapse"
+                crate::i18n::tr("Collapse")
             }
         }
-        Some(item) if matches!(item.command, Command::Confirm(Target::Unavailable(_))) => "Remove",
-        Some(item) if matches!(item.command, Command::Disconnect) => "Disconnect",
+        Some(item) if matches!(item.command, Command::Confirm(Target::Unavailable(_))) => {
+            crate::i18n::tr("Remove")
+        }
+        Some(item) if matches!(item.command, Command::Disconnect) => crate::i18n::tr("Disconnect"),
         _ => mode.verb(),
     }
 }
@@ -2483,18 +2528,26 @@ fn connection_items(workspace: &Workspace) -> Vec<Item> {
         workspace.active,
     ));
     items.push(
-        Item::new("New connection…", icon::PLUS, Command::NewConnection)
-            .keys(chord_for("new_connection", overrides))
-            .scope(Scope::Connections)
-            .group(Group::Named(MANAGE))
-            .beyond_all(),
+        Item::new(
+            crate::i18n::tr("New connection…"),
+            icon::PLUS,
+            Command::NewConnection,
+        )
+        .keys(chord_for("new_connection", overrides))
+        .scope(Scope::Connections)
+        .group(Group::Named(MANAGE))
+        .beyond_all(),
     );
     items.push(
-        Item::new("New project…", icon::ADD_TO_PROJECT, Command::NewProject)
-            .keys(chord_for("new_project", overrides))
-            .scope(Scope::Connections)
-            .group(Group::Named(MANAGE))
-            .beyond_all(),
+        Item::new(
+            crate::i18n::tr("New project…"),
+            icon::ADD_TO_PROJECT,
+            Command::NewProject,
+        )
+        .keys(chord_for("new_project", overrides))
+        .scope(Scope::Connections)
+        .group(Group::Named(MANAGE))
+        .beyond_all(),
     );
     items
 }
@@ -2504,7 +2557,7 @@ fn disconnect_row(front: Option<&str>) -> Option<Item> {
     let name = front?;
     Some(
         Item::new(
-            format!("Disconnect from {name}"),
+            format!("{} {name}", crate::i18n::tr("Disconnect from")),
             icon::DISCONNECT,
             Command::Disconnect,
         )
@@ -2601,7 +2654,7 @@ fn listed_connections(
             let name = &projects[at].name;
             items.push(
                 Item::new(
-                    format!("New connection in {name}…"),
+                    format!("{} {name}…", crate::i18n::tr("New connection in")),
                     icon::PLUS,
                     Command::NewConnectionIn(Some(name.clone())),
                 )
@@ -2625,14 +2678,15 @@ fn connection_action_items(workspace: &Workspace, index: usize) -> Vec<Item> {
         .projects
         .iter()
         .position(|project| project.connections.contains(&profile.id));
+    let tr = crate::i18n::tr;
     let row = |label: String, icon: &'static str, command: Command, group: &'static str| {
-        Item::new(label, icon, command).group(Group::Named(group))
+        Item::new(crate::i18n::tr_owned(&label), icon, command).group(Group::Named(group))
     };
     let mut items = Vec::new();
     if Some(index) != workspace.active {
         items.push(
             row(
-                format!("Switch to {name}"),
+                format!("{} {name}", tr("Switch to")),
                 profile.config.target().logo(),
                 Command::SwitchProfile(index),
                 CONNECTION,
@@ -2641,35 +2695,43 @@ fn connection_action_items(workspace: &Workspace, index: usize) -> Vec<Item> {
         );
     }
     items.push(row(
-        format!("Edit {name}…"),
+        format!("{} {name}…", tr("Edit")),
         icon::RENAME,
         Command::EditConnection(index),
         CONNECTION,
     ));
     items.push(row(
-        format!("Duplicate {name}…"),
+        format!("{} {name}…", tr("Duplicate")),
         icon::COPY,
         Command::DuplicateConnection(index),
         CONNECTION,
     ));
     if !workspace.projects.is_empty() {
         items.push(row(
-            format!("Move {name} to a project…"),
+            format!("{} {name} {}", tr("Move"), tr("to a project…")),
             icon::ADD_TO_PROJECT,
             Command::ChooseProject(index),
             CONNECTION,
         ));
     }
     if let Some(at) = project {
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let label = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("将 {name} 移出 {}", workspace.projects[at].name)
+            }
+            _ => format!("Remove {name} from {}", workspace.projects[at].name),
+        };
         items.push(row(
-            format!("Remove {name} from {}", workspace.projects[at].name),
+            label,
             icon::LEAVE_PROJECT,
             Command::MoveToProject(index, None),
             CONNECTION,
         ));
     }
     items.push(row(
-        format!("Remove {name}…"),
+        format!("{} {name}…", tr("Remove")),
         icon::DELETE,
         Command::Confirm(Target::Connection(index)),
         CONNECTION,
@@ -2686,19 +2748,20 @@ fn connection_action_items(workspace: &Workspace, index: usize) -> Vec<Item> {
 
 /// Everything that can be done to one project.
 fn project_action_items(at: usize, name: &str, group: Group) -> Vec<Item> {
+    let tr = crate::i18n::tr;
     [
         Item::new(
-            format!("New connection in {name}…"),
+            format!("{} {name}…", tr("New connection in")),
             icon::PLUS,
             Command::NewConnectionIn(Some(name.to_string())),
         ),
         Item::new(
-            format!("Rename {name}…"),
+            format!("{} {name}…", tr("Rename")),
             icon::RENAME,
             Command::NameProject(Some(at)),
         ),
         Item::new(
-            format!("Delete {name}…"),
+            format!("{} {name}…", tr("Delete")),
             icon::DELETE,
             Command::Confirm(Target::Project(at)),
         ),
@@ -2753,9 +2816,10 @@ fn import_project_items(workspace: &Workspace) -> Vec<Item> {
             };
             let (label, icon) = match &project {
                 None => (NO_PROJECT.to_string(), icon::LEAVE_PROJECT),
-                Some(name) if workspace.import_makes(&project) => {
-                    (format!("{name} (new project)"), icon::PLUS)
-                }
+                Some(name) if workspace.import_makes(&project) => (
+                    format!("{name} ({})", crate::i18n::tr("new project")),
+                    icon::PLUS,
+                ),
                 Some(name) => (name.clone(), icon::PROJECT),
             };
             Item::new(label, icon, Command::SetImportProject(project)).hint(hint)
@@ -2788,7 +2852,9 @@ fn reference_items(workspace: &Workspace) -> Vec<Item> {
             let item = Item::new(label.to_string(), icon::TABLE, command);
             match answer {
                 Ok(()) => item,
-                Err(message) => item.hint(format!("Could not check: {message}")).muted(),
+                Err(message) => item
+                    .hint(format!("{}{message}", crate::i18n::tr("Could not check: ")))
+                    .muted(),
             }
         })
         .collect()
@@ -2823,24 +2889,26 @@ fn project_items(verb: ProjectVerb, projects: &[StoredProject]) -> Vec<Item> {
 }
 
 pub(crate) fn connection_count(count: usize) -> String {
+    let tr = crate::i18n::tr;
     match count {
-        0 => "empty".to_string(),
-        1 => "1 connection".to_string(),
-        count => format!("{count} connections"),
+        0 => tr("empty").to_string(),
+        1 => tr("1 connection").to_string(),
+        count => format!("{count} {}", tr("connections")),
     }
 }
 
 /// The one row that does it, saying what goes with it and what stays.
 fn confirm_items(workspace: &Workspace, target: Target) -> Vec<Item> {
+    let tr = crate::i18n::tr;
     let (label, command, hint) = match target {
         Target::Connection(index) => {
             let Some(profile) = workspace.profiles.get(index) else {
                 return Vec::new();
             };
             (
-                format!("Remove {}", profile.name),
+                format!("{} {}", tr("Remove"), profile.name),
                 Command::RemoveConnection(index),
-                "its saved queries go too",
+                tr("its saved queries go too"),
             )
         }
         Target::Project(at) => {
@@ -2848,9 +2916,9 @@ fn confirm_items(workspace: &Workspace, target: Target) -> Vec<Item> {
                 return Vec::new();
             };
             (
-                format!("Delete {}", project.name),
+                format!("{} {}", tr("Delete"), project.name),
                 Command::DeleteProject(project.name.clone()),
-                "its connections are kept",
+                tr("its connections are kept"),
             )
         }
         Target::Unavailable(at) => {
@@ -2858,9 +2926,9 @@ fn confirm_items(workspace: &Workspace, target: Target) -> Vec<Item> {
                 return Vec::new();
             };
             (
-                format!("Remove {}", gone.name),
+                format!("{} {}", tr("Remove"), gone.name),
                 Command::RemoveUnavailable(at),
-                "its saved queries go too",
+                tr("its saved queries go too"),
             )
         }
     };
@@ -2887,16 +2955,33 @@ fn naming_items(typed: &str, naming: &Naming) -> (Vec<Item>, Option<String>) {
         return (Vec::new(), Some(refusal));
     }
     if naming.renaming.as_deref() == Some(name) {
-        return (Vec::new(), Some(format!("Type a new name for {name}.")));
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        return (
+            Vec::new(),
+            Some(match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("为 {name} 起一个新名字。")
+                }
+                _ => format!("Type a new name for {name}."),
+            }),
+        );
     }
     let item = match &naming.renaming {
         Some(old) => Item::new(
-            format!("Rename {old} to {name}"),
+            // Chinese and English order the sentence differently, so the two
+            // wordings are spelled out rather than keyed in parts.
+            match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("把 {old} 重命名为 {name}")
+                }
+                _ => format!("Rename {old} to {name}"),
+            },
             icon::RENAME,
             Command::RenameProject(old.clone(), name.to_string()),
         ),
         None => Item::new(
-            format!("Create project {name}"),
+            format!("{} {name}", crate::i18n::tr("Create project")),
             icon::ADD_TO_PROJECT,
             Command::CreateProject(name.to_string()),
         ),
@@ -2956,21 +3041,22 @@ fn history_items(profile: &Profile) -> Vec<Item> {
 /// A run, at a glance: when, what it came to, and how long it took. Empty for
 /// a statement from before runs were timed, which has none of the three.
 fn history_hint(entry: &HistoryEntry, now: u64) -> String {
+    let tr = crate::i18n::tr;
     let outcome = if entry.error.is_some() {
-        Some("failed".to_string())
+        Some(tr("failed").to_string())
     } else if entry.cancelled {
-        Some("cancelled".to_string())
+        Some(tr("cancelled").to_string())
     } else if let Some(rows) = entry.rows {
         Some(match rows {
-            1 => "1 row".to_string(),
-            rows => format!("{} rows", group_thousands(rows)),
+            1 => tr("1 row").to_string(),
+            rows => format!("{} {}", group_thousands(rows), tr("rows")),
         })
     } else {
         entry
             .affected
-            .map(|affected| format!("{} affected", group_thousands(affected)))
+            .map(|affected| format!("{} {}", group_thousands(affected), tr("affected")))
     };
-    let capped = (entry.capped && entry.error.is_none()).then(|| "capped".to_string());
+    let capped = (entry.capped && entry.error.is_none()).then(|| tr("capped").to_string());
     [
         entry.at.map(|at| ago(at, now)),
         outcome,
@@ -2993,12 +3079,13 @@ fn ago(at: u64, now: u64) -> String {
     const HOUR: u64 = 60 * MINUTE;
     const DAY: u64 = 24 * HOUR;
     let since = now.saturating_sub(at);
+    let tr = crate::i18n::tr;
     match since {
-        _ if since < MINUTE => "just now".to_string(),
-        _ if since < HOUR => format!("{}m ago", since / MINUTE),
-        _ if since < DAY => format!("{}h ago", since / HOUR),
-        _ if since < 2 * DAY => "yesterday".to_string(),
-        _ if since < 7 * DAY => format!("{}d ago", since / DAY),
+        _ if since < MINUTE => tr("just now").to_string(),
+        _ if since < HOUR => format!("{}{}", since / MINUTE, tr("m ago")),
+        _ if since < DAY => format!("{}{}", since / HOUR, tr("h ago")),
+        _ if since < 2 * DAY => tr("yesterday").to_string(),
+        _ if since < 7 * DAY => format!("{}{}", since / DAY, tr("d ago")),
         _ => {
             let date = |ms: u64| {
                 time::OffsetDateTime::from_unix_timestamp((ms / 1_000) as i64)
@@ -3013,7 +3100,7 @@ fn ago(at: u64, now: u64) -> String {
                         false => format!("{month} {}, {}", then.day(), then.year()),
                     }
                 }
-                _ => format!("{}d ago", since / DAY),
+                _ => format!("{}{}", since / DAY, tr("d ago")),
             }
         }
     }
@@ -3063,7 +3150,7 @@ fn font_items_from(slot: FontSlot, current: &str, mut names: Vec<String>) -> Vec
             Item::new(name.clone(), icon::FONT, Command::SetFont(slot, name)).hint(hint)
         });
     std::iter::once(Item::new(
-        format!("Default ({default})"),
+        format!("{} ({default})", crate::i18n::tr("Default")),
         icon::RESET,
         Command::SetFont(slot, default),
     ))
@@ -3115,7 +3202,7 @@ fn theme_items(side: Option<Appearance>, picked: &str) -> Vec<Item> {
     });
     let imports = user::Source::ALL.into_iter().map(|source| {
         Item::new(
-            format!("Import from {}…", source.name()),
+            format!("{} {}…", crate::i18n::tr("Import from"), source.name()),
             icon::PLUS,
             Command::BrowseThemes(source, side),
         )
@@ -3273,7 +3360,12 @@ fn row_limit_items(session: &Session) -> Vec<Item> {
         None => "Custom…".to_string(),
     };
     std::iter::once(
-        Item::new("No limit", icon::TABLE, Command::SetRowLimit(None)).hint(current(None)),
+        Item::new(
+            crate::i18n::tr("No limit"),
+            icon::TABLE,
+            Command::SetRowLimit(None),
+        )
+        .hint(current(None)),
     )
     .chain(ROW_LIMITS.into_iter().map(|rows| {
         Item::new(
@@ -3322,7 +3414,10 @@ fn welcome_items(workspace: &Workspace) -> Vec<Item> {
 }
 
 fn command(label: &str, icon: &'static str, command: Command, group: &'static str) -> Item {
-    Item::new(label, icon, command).group(Group::Named(group))
+    // One translation at the chokepoint every command row goes through: the
+    // static labels land in the dictionary, a label carrying a name comes
+    // back as it went in.
+    Item::new(crate::i18n::tr_owned(label), icon, command).group(Group::Named(group))
 }
 
 fn with_chord(item: Item, id: &str, overrides: &HashMap<String, String>) -> Item {
@@ -3596,7 +3691,7 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     if session.active_query_tab().is_some() {
         if let Some((_, table, _)) = session.query_insert_target(profile.config.target(), cx) {
             items.push(command(
-                &format!("Insert in {table}…"),
+                &format!("{} {table}…", crate::i18n::tr("Insert in")),
                 icon::PLUS,
                 Command::NewRow,
                 ROWS,
@@ -3630,7 +3725,7 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
                         .filter(|section| *section != shown && section.offered(structure))
                         .map(|section| {
                             command(
-                                &format!("Structure: {}", section.label()),
+                                &format!("{}: {}", crate::i18n::tr("Structure"), section.label()),
                                 icon::STRUCTURE,
                                 Command::ShowStructureSection(section),
                                 TAB,
@@ -3738,18 +3833,35 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
                 ));
             }
             if tab.takes_inserts(profile.config.target()) {
-                items.push(command("Insert…", icon::PLUS, Command::NewRow, ROWS));
+                items.push(command(
+                    crate::i18n::tr("Insert…"),
+                    icon::PLUS,
+                    Command::NewRow,
+                    ROWS,
+                ));
             }
             if tab.takes_imports(profile.config.target()) {
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
                 items.push(command(
-                    &format!("Import Rows into {}…", tab.name),
+                    &match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("将行导入 {}…", tab.name)
+                        }
+                        _ => format!("Import Rows into {}…", tab.name),
+                    },
                     icon::PLUS,
                     Command::ImportRows,
                     ROWS,
                 ));
                 items.push(bound(
                     command(
-                        &format!("Import Rows into {} from Clipboard…", tab.name),
+                        &match crate::i18n::language() {
+                            crate::i18n::Language::SimplifiedChinese => {
+                                format!("从剪贴板将行导入 {}…", tab.name)
+                            }
+                            _ => format!("Import Rows into {} from Clipboard…", tab.name),
+                        },
                         icon::PLUS,
                         Command::ImportRowsFromClipboard,
                         ROWS,
@@ -3880,7 +3992,14 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
         ));
         for format in ClipboardFormat::ALL.into_iter().skip(1) {
             items.push(command(
-                &format!("Copy results as {}", format.label()),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                &match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("将结果复制为 {}", format.label())
+                    }
+                    _ => format!("Copy results as {}", format.label()),
+                },
                 icon::COPY,
                 Command::CopyResults(format),
                 RESULTS,
@@ -3961,7 +4080,19 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
             };
             items.push(bound(
                 command(
-                    &format!("Copy {rows} as {shape}"),
+                    // Chinese and English order the sentence differently, so
+                    // the two wordings are spelled out rather than keyed in
+                    // parts.
+                    &match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => match kind {
+                            RowsAs::Text => "将行复制为文本".to_string(),
+                            RowsAs::Csv => "将行复制为 CSV".to_string(),
+                            RowsAs::CsvWithHeader => "将行复制为 CSV（含表头）".to_string(),
+                            RowsAs::Json => "将行复制为 JSON".to_string(),
+                            RowsAs::InsertSql => "将行复制为 INSERT SQL".to_string(),
+                        },
+                        _ => format!("Copy {rows} as {shape}"),
+                    },
                     icon::COPY,
                     Command::CopyRows(kind),
                     RESULTS,
@@ -3982,7 +4113,15 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
         } else if let Some(opens) = grid.opens(row) {
             items.push(bound(
                 command(
-                    &format!("Open \u{201c}{opens}\u{201d}"),
+                    // Chinese and English order the sentence differently, so
+                    // the two wordings are spelled out rather than keyed in
+                    // parts.
+                    &match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("打开 \u{201c}{opens}\u{201d}")
+                        }
+                        _ => format!("Open \u{201c}{opens}\u{201d}"),
+                    },
                     icon::FOLLOW_KEY,
                     Command::FollowForeignKey,
                     CELL,
@@ -4003,7 +4142,14 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
         }
         items.push(bound(
             command(
-                &format!("Sort by \u{201c}{name}\u{201d}"),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                &match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("按 \u{201c}{name}\u{201d} 排序")
+                    }
+                    _ => format!("Sort by \u{201c}{name}\u{201d}"),
+                },
                 icon::SORTABLE,
                 Command::SortActiveColumn,
                 RESULTS,
@@ -4013,7 +4159,15 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
         if grid.columns().len() - grid.hidden_columns() > 1 {
             items.push(bound(
                 command(
-                    &format!("Hide column \u{201c}{name}\u{201d}"),
+                    // Chinese and English order the sentence differently, so
+                    // the two wordings are spelled out rather than keyed in
+                    // parts.
+                    &match crate::i18n::language() {
+                        crate::i18n::Language::SimplifiedChinese => {
+                            format!("隐藏列 \u{201c}{name}\u{201d}")
+                        }
+                        _ => format!("Hide column \u{201c}{name}\u{201d}"),
+                    },
                     icon::CLOSE,
                     Command::HideColumn,
                     RESULTS,
@@ -4022,8 +4176,18 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
             ));
         }
         let pin = match grid.is_pinned(col) {
-            true => format!("Unpin column \u{201c}{name}\u{201d}"),
-            false => format!("Pin column \u{201c}{name}\u{201d} to the left"),
+            true => match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("取消固定列 \u{201c}{name}\u{201d}")
+                }
+                _ => format!("Unpin column \u{201c}{name}\u{201d}"),
+            },
+            false => match crate::i18n::language() {
+                crate::i18n::Language::SimplifiedChinese => {
+                    format!("将列 \u{201c}{name}\u{201d} 固定到左侧")
+                }
+                _ => format!("Pin column \u{201c}{name}\u{201d} to the left"),
+            },
         };
         items.push(bound(
             command(&pin, icon::CHEVRON_LEFT, Command::TogglePinColumn, RESULTS),
@@ -4033,8 +4197,8 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     // The status bar's Server and Client, as the one that is not in force.
     if let Some(client) = crate::views::view_sorts_on_client(profile, cx) {
         let label = match client {
-            true => "Sort on the server",
-            false => "Sort on the client",
+            true => crate::i18n::tr("Sort on the server"),
+            false => crate::i18n::tr("Sort on the client"),
         };
         items.push(command(
             label,
@@ -4050,7 +4214,14 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     {
         items.push(bound(
             command(
-                &format!("Show all columns ({hidden} hidden)"),
+                // Chinese and English order the sentence differently, so the
+                // two wordings are spelled out rather than keyed in parts.
+                &match crate::i18n::language() {
+                    crate::i18n::Language::SimplifiedChinese => {
+                        format!("显示所有列（隐藏 {hidden} 列）")
+                    }
+                    _ => format!("Show all columns ({hidden} hidden)"),
+                },
                 icon::VIEW,
                 Command::ShowAllColumns,
                 RESULTS,
@@ -4196,7 +4367,7 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     ]) {
         items.push(bound(
             command(
-                &format!("Access level: {}", mode.label()),
+                &format!("{}: {}", crate::i18n::tr("Access level"), mode.label()),
                 mode_icon(mode),
                 Command::SetMode(mode),
                 CONNECTION,
@@ -4215,7 +4386,11 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     if !silenced.is_empty() {
         items.push(bound(
             command(
-                &format!("Reset silenced confirmations ({})", silenced.join(", ")),
+                &format!(
+                    "{} ({})",
+                    crate::i18n::tr("Reset silenced confirmations"),
+                    silenced.join(", ")
+                ),
                 icon::RESET,
                 Command::ResetConfirmations,
                 CONNECTION,
@@ -4275,8 +4450,16 @@ fn command_items(workspace: &Workspace, profile: &Profile, cx: &App) -> Vec<Item
     }
     items.extend(appearance_items(overrides));
     if let Some(release) = &workspace.newer_release {
+        // Chinese and English order the sentence differently, so the two
+        // wordings are spelled out rather than keyed in parts.
+        let download = match crate::i18n::language() {
+            crate::i18n::Language::SimplifiedChinese => {
+                format!("下载 dbdelve {}", release.version)
+            }
+            _ => format!("Download dbdelve {}", release.version),
+        };
         items.push(command(
-            &format!("Download dbdelve {}", release.version),
+            &download,
             icon::LINK,
             Command::DownloadUpdate(release.url.clone()),
             WINDOW,

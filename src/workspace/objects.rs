@@ -358,7 +358,7 @@ impl Workspace {
             return;
         };
         let Some(connection) = profile.connection() else {
-            self.note("The connection is not open.".into(), cx);
+            self.note(crate::i18n::tr("The connection is not open.").into(), cx);
             return;
         };
         let (profile_id, generation, mode) = (profile.id.clone(), profile.generation, profile.mode);
@@ -575,9 +575,10 @@ impl Workspace {
                             cx.write_to_clipboard(ClipboardItem::new_string(ddl));
                             workspace.confirm("Copied the CREATE statement.".into(), cx);
                         }
-                        Err(error) => {
-                            workspace.note(format!("Could not read the DDL: {error}"), cx)
-                        }
+                        Err(error) => workspace.note(
+                            format!("{}{error}", crate::i18n::tr("Could not read the DDL: ")),
+                            cx,
+                        ),
                     }
                 })
                 .ok();
@@ -793,7 +794,10 @@ impl Workspace {
             });
             match opened {
                 Some(statement) => self.run_in_new_query(statement, rows, window, cx),
-                None => self.note("There is no read for this row's type.".into(), cx),
+                None => self.note(
+                    crate::i18n::tr("There is no read for this row's type.").into(),
+                    cx,
+                ),
             }
             return;
         };
@@ -1013,7 +1017,7 @@ impl Workspace {
                 if listed && workspace.palette.is_none() {
                     workspace.open_palette(PaletteMode::References, window, cx);
                 } else if !listed {
-                    workspace.note("No rows reference this key.".into(), cx);
+                    workspace.note(crate::i18n::tr("No rows reference this key.").into(), cx);
                 }
                 workspace.reference_popup = None;
             });
@@ -1297,7 +1301,10 @@ impl Workspace {
                 .iter()
                 .any(|column| engine.generates(column))
             {
-                self.note("The server fills every column here.".into(), cx);
+                self.note(
+                    crate::i18n::tr("The server fills every column here.").into(),
+                    cx,
+                );
             }
             return;
         };

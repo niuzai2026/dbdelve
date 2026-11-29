@@ -115,7 +115,7 @@ pub mod layout {
     pub const INSPECTOR_WIDTH: f32 = 300.0;
     pub const INSPECTOR_MIN_WIDTH: f32 = 200.0;
     pub const INSPECTOR_MAX_WIDTH: f32 = 900.0;
-    pub const SIDEBAR_DEFAULT_WIDTH: f32 = 220.0;
+    pub const SIDEBAR_DEFAULT_WIDTH: f32 = 275.0;
     pub const SIDEBAR_MIN_WIDTH: f32 = 180.0;
     pub const SIDEBAR_MAX_WIDTH: f32 = 480.0;
     pub const DIALOG_WIDTH: f32 = 420.0;
@@ -294,10 +294,10 @@ impl Appearance {
     }
 
     pub fn theme_label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Dark => "Dark theme",
             Self::Light => "Light theme",
-        }
+        })
     }
 }
 
@@ -558,7 +558,7 @@ impl ConnectionColor {
     ];
 
     pub fn label(self) -> &'static str {
-        match self {
+        crate::i18n::tr(match self {
             Self::Gray => "Gray",
             Self::Red => "Red",
             Self::Orange => "Orange",
@@ -566,7 +566,7 @@ impl ConnectionColor {
             Self::Green => "Green",
             Self::Blue => "Blue",
             Self::Purple => "Purple",
-        }
+        })
     }
 
     pub fn slug(self) -> &'static str {
