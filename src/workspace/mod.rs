@@ -2351,6 +2351,15 @@ impl Render for Workspace {
                         Control::Compact,
                         t,
                     )
+                    .tooltip_with_action(
+                        crate::i18n::tr(if self.sidebar_hidden {
+                            "Show sidebar"
+                        } else {
+                            "Hide sidebar"
+                        }),
+                        &ToggleSidebar,
+                        None,
+                    )
                     .on_click(cx.listener(|workspace, _, window, cx| {
                         workspace.toggle_sidebar(&ToggleSidebar, window, cx);
                     }))

@@ -139,6 +139,8 @@ fn translate(text: &str) -> &str {
         "Cancel" => "取消",
         "View" => "视图",
         "Toggle Sidebar" => "切换侧边栏",
+        "Hide sidebar" => "隐藏侧边栏",
+        "Show sidebar" => "显示侧边栏",
         "Toggle Row Panel" => "切换行面板",
         "Toggle Row Panel Edit Mode" => "切换行面板编辑模式",
         "Toggle Data / Structure" => "切换数据 / 结构",
