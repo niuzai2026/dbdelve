@@ -37,8 +37,8 @@ use crate::{
     InsertForm, TabKey, Workspace,
     actions::{
         AcceptCompletion, AddFilter, CancelQuery, CopyCell, CopySelection, CustomRowLimit,
-        ExplainQuery, FormatQuery, ImportRows, ImportRowsFromClipboard, LimitTarget, NewRow,
-        NextPage, PreviousPage, RemoveFilter, RunQuery, SaveQuery, SetDefaultRowLimit,
+        ExplainQuery, FormatQuery, ImportRows, ImportRowsFromClipboard, LimitTarget, NewQuery,
+        NewRow, NextPage, PreviousPage, RemoveFilter, RunQuery, SaveQuery, SetDefaultRowLimit,
         SetFilterColumn, SetFilterOperator, SetFilterRaw, SetQueryLimit, SetRowLimit,
         ToggleComment, ToggleFilterJoin, ToggleNextJoin, ToggleRowPanel,
     },
@@ -3419,10 +3419,14 @@ fn render_tab_strip(
         .border_b_1()
         .border_color(t.border)
         .text_size(px(layout::chrome(layout::TEXT_SM)))
+        // Chrome's arrangement: the new-query button sits right after the
+        // last tab while the tabs fit, and pins to the strip's right edge
+        // once they do not. The scroll container hugs its content (`min_w_0`
+        // without `flex_1`), so it only shrinks when the tabs overflow, and
+        // the button after it never scrolls out of view with them.
         .child(
             div()
                 .id("query-tabs-scroll")
-                .flex_1()
                 .min_w_0()
                 .flex()
                 .items_center()
@@ -3451,6 +3455,19 @@ fn render_tab_strip(
                     }
                 })
                 .children(tabs),
+        )
+        .child(
+            icon_button("new-query", icon::PLUS, Tone::Quiet, Control::Inline, t)
+                .flex_shrink_0()
+                .tooltip_with_action(tr("New query"), &NewQuery, None)
+                .on_click({
+                    let workspace = workspace.clone();
+                    move |_, window, cx| {
+                        _ = workspace.update(cx, |workspace, cx| {
+                            workspace.new_query(&NewQuery, window, cx);
+                        });
+                    }
+                }),
         )
         .children((!zoom.is_empty()).then(|| {
             div()
